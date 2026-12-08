@@ -112,6 +112,28 @@ function card(t) {
 </article>`;
 }
 
+function contributorsSection(tweaks) {
+  const people = new Map();
+  for (const t of tweaks) {
+    for (const user of t.contributors || []) {
+      if (!people.has(user)) people.set(user, []);
+      people.get(user).push(t);
+    }
+  }
+  const sorted = [...people.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const cards = sorted.map(([user, list]) => `<a class="contributor" href="https://github.com/${esc(user)}">
+      <img src="https://github.com/${esc(user)}.png?size=96" alt="" width="48" height="48" loading="lazy">
+      <span><strong>${esc(user)}</strong><span class="small">${list.length} ${list.length === 1 ? 'tweak' : 'tweaks'}: ${esc(list.map((t) => (SITES[t.site] || { name: t.site }).name).filter((v, i, a) => a.indexOf(v) === i).join(', '))}</span></span>
+    </a>`).join('\n    ');
+  return `<section id="contributors">
+    <h2>Contributors <span class="count">${sorted.length} ${sorted.length === 1 ? 'person' : 'people'}</span></h2>
+    <p class="lede small-lede">Everyone who has contributed a tweak. <a href="${REPO}/graphs/contributors">See all code contributors on GitHub</a>.</p>
+    <div class="people">
+    ${cards}
+    </div>
+  </section>`;
+}
+
 function page(tweaks) {
   const bySite = {};
   for (const t of tweaks) (bySite[t.site] = bySite[t.site] || []).push(t);
@@ -181,6 +203,13 @@ figcaption{margin-top:10px;font-size:15px}
 .by{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .person{display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none}
 .person img{border-radius:50%}
+.small-lede{font-size:15px;margin:-8px 0 20px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.contributor{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink)}
+.contributor:hover{border-color:var(--brick)}
+.contributor img{border-radius:50%;flex:none}
+.contributor span{display:flex;flex-direction:column;min-width:0}
+.contributor .small{color:var(--soft)}
 .involve .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;scroll-margin-top:16px}
 .panel ol{padding-left:20px;margin:12px 0}
@@ -198,9 +227,11 @@ figcaption{margin-top:10px;font-size:15px}
       <a class="btn primary" href="${REPO}/releases/latest">Install</a>
       <a class="btn" href="#report">Report a rough spot</a>
       <a class="btn" href="#contribute">Contribute a tweak</a>
+      <a class="btn" href="#contributors">Contributors</a>
     </div>
   </div>
   ${sections || '<section><p>No tweaks yet.</p></section>'}
+  ${contributorsSection(tweaks)}
   <section class="involve">
     <h2>Get involved</h2>
     <div class="cols">
