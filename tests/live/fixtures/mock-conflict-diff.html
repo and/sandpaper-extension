@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Hand-written stand-in for GitHub's conflict editor. NOT captured from GitHub.
+     It exists only so the test harness can be checked without a login.
+     Two conflicts: one with near-identical lines, one where a side has an extra line. -->
+<html><head><meta charset="utf-8"><title>Mock conflict (differences)</title>
+<style>body{font:14px monospace;margin:40px}.CodeMirror-line{margin:0;padding:2px 8px;white-space:pre}</style></head>
+<body>
+<div class="CodeMirror"><div class="CodeMirror-code">
+<div><pre class="CodeMirror-line"><span>line before the conflict</span></pre></div>
+<div><div class="CodeMirror-linewidget"><span><button class="btn-link">Accept current change</button> | <button class="btn-link">Accept incoming change</button> | <button class="btn-link">Accept both changes</button></span></div><pre class="CodeMirror-line"><span>&lt;&lt;&lt;&lt;&lt;&lt;&lt; feature</span></pre></div>
+<div><pre class="CodeMirror-line"><span>- Opening hours are nine to five on weekdays.</span></pre></div>
+<div><pre class="CodeMirror-line"><span>- Orders ship within </span><span>two</span><span> days from the Leeds warehouse.</span></pre></div>
+<div><pre class="CodeMirror-line"><span>- Returns are accepted for 30 days.</span></pre></div>
+<div><pre class="CodeMirror-line"><span>=======</span></pre></div>
+<div><pre class="CodeMirror-line"><span>- Opening hours are nine to five on weekdays.</span></pre></div>
+<div><pre class="CodeMirror-line"><span>- Orders ship within three days from the Leeds warehouse.</span></pre></div>
+<div><pre class="CodeMirror-line"><span>- Returns are accepted for 30 days. A receipt is needed.</span></pre></div>
+<div><pre class="CodeMirror-line"><span>&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</span></pre></div>
+<div><pre class="CodeMirror-line"><span>line between the conflicts</span></pre></div>
+<div><div class="CodeMirror-linewidget"><span><button class="btn-link">Accept current change</button> | <button class="btn-link">Accept incoming change</button> | <button class="btn-link">Accept both changes</button></span></div><pre class="CodeMirror-line"><span>&lt;&lt;&lt;&lt;&lt;&lt;&lt; feature</span></pre></div>
+<div><pre class="CodeMirror-line"><span>shared line</span></pre></div>
+<div><pre class="CodeMirror-line"><span>=======</span></pre></div>
+<div><pre class="CodeMirror-line"><span>shared line</span></pre></div>
+<div><pre class="CodeMirror-line"><span>a line only the incoming side has</span></pre></div>
+<div><pre class="CodeMirror-line"><span>&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</span></pre></div>
+<div><pre class="CodeMirror-line"><span>line after the conflicts</span></pre></div>
+</div></div>
+</body></html>
