@@ -40,4 +40,4 @@ Every tweak is shown on the [gallery site](https://and.github.io/sandpaper-exten
 
 ## Releases
 
-Pushing a tag such as `v0.1.2` that matches the version in `manifest.json` builds the extension zip and publishes it as a GitHub release.
+To publish a release, raise the version in `manifest.json`, then open the Actions tab, choose **Release** and click **Run workflow**. It builds the extension zip and publishes it as a GitHub release. Pushing a matching tag such as `v0.1.2` does the same.
