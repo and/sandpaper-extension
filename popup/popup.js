@@ -14,21 +14,16 @@
   $('tweaks-notes').href = `${RELEASES_PAGE}/tag/v${manifest.version}`;
   $('tweaks-notes').textContent = `Release notes for ${manifest.version}`;
 
-  // ---- the tweak list can be closed; it comes back by itself with the next version
+  // ---- the tweak list can be closed; it comes back by itself with the next version.
+  // Until then the settings page lists every tweak and "What's new" has the release notes.
   const HIDE_KEY = 'sandpaper:tweak-list-hidden-in';
-  function showTweakList(show) {
-    $('tweaks-box').hidden = !show;
-    $('tweaks-open').hidden = show;
-    try {
-      if (show) localStorage.removeItem(HIDE_KEY);
-      else localStorage.setItem(HIDE_KEY, manifest.version);
-    } catch (e) { /* not fatal: the choice just is not remembered */ }
-  }
   let hiddenIn = null;
   try { hiddenIn = localStorage.getItem(HIDE_KEY); } catch (e) { /* ignore */ }
-  if (hiddenIn === manifest.version) { $('tweaks-box').hidden = true; $('tweaks-open').hidden = false; }
-  $('tweaks-close').addEventListener('click', () => showTweakList(false));
-  $('tweaks-open').addEventListener('click', (event) => { event.preventDefault(); showTweakList(true); });
+  if (hiddenIn === manifest.version) $('tweaks-box').hidden = true;
+  $('tweaks-close').addEventListener('click', () => {
+    $('tweaks-box').hidden = true;
+    try { localStorage.setItem(HIDE_KEY, manifest.version); } catch (e) { /* not fatal: the choice just is not remembered */ }
+  });
 
   // ---- tweaks in this build, with whether each is switched on
   async function listTweaks() {
