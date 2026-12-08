@@ -29,3 +29,7 @@ Noticed something on a site that is confusing or slower than it should be? Open 
 5. Open a pull request that says what the tweak changes and how to try it.
 
 To turn a tweak off, remove its block from `manifest.json` and reload the extension.
+
+## Tests
+
+A scheduled live check opens real pages with the extension loaded and raises an issue when a tweak stops working, for example because a site changed its markup. Setup and details are in [`tests/live/README.md`](tests/live/README.md).

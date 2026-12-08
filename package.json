@@ -1,0 +1,13 @@
+{
+  "name": "sandpaper-extension",
+  "private": true,
+  "description": "Test tooling for the Sandpaper extension. The extension itself has no build step.",
+  "scripts": {
+    "test:harness": "MOCK=1 playwright test",
+    "test:live": "playwright test",
+    "auth": "node tests/live/save-login.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
+  }
+}
