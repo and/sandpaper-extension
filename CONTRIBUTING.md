@@ -29,7 +29,7 @@ Every tweak lives in its own folder, `tweaks/<site>/<what-it-does>/`, with:
 | `media/before.*` | An image or clip of the rough spot. |
 | `media/after.*` | An image, GIF or clip of the fix in action. |
 
-You also add one block for the tweak to `content_scripts` in `manifest.json`, with the narrowest `matches` that works, and one row to the tweak table in the README.
+You also add one block for the tweak to `content_scripts` in `manifest.json`, with the narrowest `matches` that works, and one row to the tweak table in the README (site, tweak folder name in backticks, what it does).
 
 ### A demo page we can test against
 
@@ -84,7 +84,7 @@ node tools/check-tweaks.js   # checks every tweak against the rules on this page
 node site/build.js           # validates every tweak.json and builds the gallery into site/dist
 ```
 
-Load the repository folder as an unpacked extension (see the README) and try the tweak on the demo page.
+Load the repository folder as an unpacked extension (see "Working on the extension" below) and try the tweak on the demo page.
 
 When you open a pull request, the same checks run automatically as the **Tweak check**. If it fails, open the check on the pull request to see a list of what to fix; it re-runs every time you push. A passing check does not merge the pull request: a maintainer still reads every tweak, because tweaks run inside people's signed-in pages.
 
@@ -121,6 +121,13 @@ what you can. Do not touch any other tweak.
 Finish with a short list of what you changed, and a separate list of anything
 that still needs me.
 ```
+
+## Working on the extension
+
+- **Run from source:** clone this repository and load its folder with "Load unpacked" in `chrome://extensions`. After changing a file, click the reload icon on the extension card and refresh the page.
+- **Turn a tweak off:** remove its block from `manifest.json` and reload the extension.
+- **Gallery:** the [gallery site](https://and.github.io/sandpaper-extension/) is built from each tweak's `tweak.json` by `node site/build.js` and published to GitHub Pages when `main` changes.
+- **Releases (maintainers):** raise the version in `manifest.json`, then open the Actions tab, choose **Release** and click **Run workflow**. It builds the extension zip and publishes it as a GitHub release. Pushing a matching tag such as `v0.1.2` does the same.
 
 ## Licence
 
