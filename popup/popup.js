@@ -72,7 +72,7 @@
       const fresh = {
         at: Date.now(),
         tag: String(data.tag_name || ''),
-        notes: String(data.body || '').slice(0, 1500),
+        notes: String(data.body || '').slice(0, 6000),
         url: String(data.html_url || ''),
       };
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(fresh)); } catch (e) { /* not fatal */ }
@@ -89,7 +89,15 @@
     if (!isNewer(release.tag, manifest.version)) return;
     $('update-title').textContent = `Version ${release.tag.replace(/^v/, '')} is available`;
     // Release notes arrive as Markdown; show them as tidy plain text.
-    const notes = release.notes.replace(/^#+\s*/gm, '').replace(/^[*-]\s+/gm, '\u2022 ').replace(/\*\*/g, '').trim();
+    const summary = release.notes
+      .split(/^## (All \d+ tweaks?|Install)\b/m)[0] // keep what is new; drop the full list and install steps
+      .split('\n')
+      .filter((line) => !/^\s*\|/.test(line)) // tables hold the pictures
+      .join('\n')
+      .replace(/<[^>]+>/g, '')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/\n{3,}/g, '\n\n');
+    const notes = summary.replace(/^#+\s*/gm, '').replace(/^[*-]\s+/gm, '\u2022 ').replace(/\*\*/g, '').trim();
     $('update-notes').textContent = notes || 'No release notes were written for this version.';
     // Only ever link to the project's own release pages.
     $('update-link').href = release.url.startsWith(`${RELEASES_PAGE}/`) ? release.url : RELEASES_PAGE;

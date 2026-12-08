@@ -130,7 +130,7 @@ that still needs me.
 - **Run from source:** clone this repository and load its folder with "Load unpacked" in `chrome://extensions`. After changing a file, click the reload icon on the extension card and refresh the page.
 - **Turn a tweak off:** remove its block from `manifest.json` and reload the extension.
 - **Gallery:** the [gallery site](https://and.github.io/sandpaper-extension/) is built from each tweak's `tweak.json` by `node site/build.js` and published to GitHub Pages when `main` changes.
-- **Releases (maintainers):** raise the version in `manifest.json` on `main`; the Release workflow then builds the zip and publishes the release by itself. Raise the middle number for a new tweak or feature (0.2.0 to 0.3.0) and the last number for a fix (0.2.0 to 0.2.1). Contributors should not change the version in their pull requests, because two pull requests that both change it will conflict.
+- **Releases (maintainers):** raise the version in `manifest.json` on `main`; the Release workflow then builds the zip and publishes the release by itself. Raise the middle number for a new tweak or feature (0.2.0 to 0.3.0) and the last number for a fix (0.2.0 to 0.2.1). Release notes are written for you: new tweaks appear with their before and after pictures. To add hand-written highlights for a version, create `release-notes/<version>.md`. Contributors should not change the version in their pull requests, because two pull requests that both change it will conflict.
 
 ## Licence
 

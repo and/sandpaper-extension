@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history, to compare with the previous release
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -48,6 +50,15 @@ jobs:
         if: steps.tag.outputs.skip != 'true'
         id: pkg
         run: echo "zip=$(tools/package.sh)" >> "$GITHUB_OUTPUT"
+      - name: Write the release notes
+        if: steps.tag.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh release list --limit 1 --exclude-drafts --exclude-pre-releases --json tagName --jq '.[0].tagName // empty')
+          echo "Previous release: ${previous:-none}"
+          node tools/release-notes.js "$GITHUB_SHA" $previous > release-notes.generated.md
+          cat release-notes.generated.md >> "$GITHUB_STEP_SUMMARY"
       - name: Publish the release
         if: steps.tag.outputs.skip != 'true'
         env:
@@ -58,5 +69,5 @@ jobs:
           gh release create "$TAG" "$ZIP" \
             --target "$GITHUB_SHA" \
             --title "Sandpaper $TAG" \
-            --generate-notes \
-            --notes "Install: download the zip, unzip it, open chrome://extensions, turn on Developer mode, click Load unpacked and pick the unzipped folder. Sandpaper collects nothing; tweaks run only in your browser."
+            --notes-file release-notes.generated.md \
+            --generate-notes
