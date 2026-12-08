@@ -4,7 +4,7 @@
 
 A community collection of small fixes for rough spots on popular websites, shipped as one Chrome extension. See every tweak, with before and after captures, in the [gallery](https://and.github.io/sandpaper-extension/).
 
-Sandpaper collects nothing. Tweaks run only in your browser and make no network requests.
+Sandpaper collects nothing. Tweaks run only in your browser and make no network requests. The only request the extension makes is from its menu, which asks GitHub for the latest version number when you open it.
 
 ## Install
 
@@ -24,6 +24,7 @@ Sandpaper collects nothing. Tweaks run only in your browser and make no network 
 - **Found a rough spot?** [Report it](https://github.com/and/sandpaper-extension/issues/new?template=rough-spot.yml). No code needed.
 - **A tweak stopped working?** [Report a broken tweak](https://github.com/and/sandpaper-extension/issues/new?template=broken-tweak.yml).
 - **Want to build a tweak?** Read the [contributing guide](CONTRIBUTING.md).
+- **Who built these?** See the [contributors](https://and.github.io/sandpaper-extension/#contributors).
 
 ## Licence
 
