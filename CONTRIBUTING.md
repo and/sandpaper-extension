@@ -23,13 +23,26 @@ Every tweak lives in its own folder, `tweaks/<site>/<what-it-does>/`, with:
 
 | File | Purpose |
 | --- | --- |
-| `content.js` | The fix. Wrap it in an IIFE. |
-| `styles.css` | Optional. Prefix every class with something unique to the tweak. |
+| `content.js` | The fix, wrapped in `sandpaper.run('<site>/<tweak>', () => { ... });` so it runs only while the tweak is switched on. |
+| `styles.css` | Optional. Prefix every class with something unique to the tweak, and start every rule from a class your script adds. |
 | `tweak.json` | The gallery entry: what the rough spot is, what the fix does, who made it. |
 | `media/before.*` | An image or clip of the rough spot. |
 | `media/after.*` | An image, GIF or clip of the fix in action. |
 
-You also add one block for the tweak to `content_scripts` in `manifest.json` (leave the `version` there alone), with the narrowest `matches` that works, and one row to the tweak table in the README (site, tweak folder name in backticks, what it does).
+You also add one block for the tweak to `content_scripts` in `manifest.json`, with `core/gate.js` listed first in `js` (leave the `version` there alone), with the narrowest `matches` that works, and one row to the tweak table in the README (site, tweak folder name in backticks, what it does).
+
+### Users can switch your tweak off
+
+Sandpaper has a settings page where people choose which tweaks run. Two things make that work:
+
+- **The script runs through the gate.** `core/gate.js` loads first and provides `sandpaper.run(id, start)`. It calls `start` only if the user has not switched the tweak off. The `id` is your folder, for example `irctc/compact-header`.
+- **The styles do nothing by themselves.** Chrome loads a tweak's stylesheet even when the tweak is off, so every rule must start from a class that only your script adds (for example `html.spch-compact .header-fix`). A rule such as `.header-fix { ... }` would apply regardless.
+
+```js
+sandpaper.run('example/my-tweak', () => {
+  // everything the tweak does goes here
+});
+```
 
 ### A demo page we can test against
 
@@ -89,6 +102,7 @@ Tweaks run inside people's signed-in pages, so every contribution is reviewed by
 
 - **No network requests.** A tweak must not send or fetch anything.
 - **No data collection.** Do not read, store or transmit page content, form values or anything about the user.
+- **No extra permissions.** The extension asks only for `storage`, which it uses to remember which tweaks a user switched off. A tweak must not need anything more.
 - **Remember only a setting the user chose.** A tweak may keep one small setting on the user's device, such as a language choice, when that is the whole point of the tweak. Say what it remembers in `stores` in `tweak.json`, keep it in the site's `localStorage` under a key that starts with `sandpaper:`, and touch nothing else in storage. The gallery shows this on the tweak's card.
 - **No remote code.** Everything the tweak runs must be in this repository.
 - **Narrow scope.** Match only the pages the tweak needs, and change only what it says it changes.

@@ -2,6 +2,7 @@
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const crypto = require('crypto');
 const { chromium } = require('@playwright/test');
 
 const EXTENSION_DIR = path.resolve(__dirname, '..', '..');
@@ -24,4 +25,10 @@ async function launchWithExtension({ storageState } = {}) {
   return context;
 }
 
-module.exports = { launchWithExtension, EXTENSION_DIR };
+// Chrome derives an unpacked extension's id from its folder path.
+function extensionId() {
+  const hex = crypto.createHash('sha256').update(EXTENSION_DIR).digest('hex').slice(0, 32);
+  return [...hex].map((c) => String.fromCharCode(97 + parseInt(c, 16))).join('');
+}
+
+module.exports = { launchWithExtension, extensionId, EXTENSION_DIR };

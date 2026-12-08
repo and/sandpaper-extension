@@ -4,7 +4,7 @@
 // This tweak remembers the answer on this device and gives it for you next time.
 // To change it later, use the site's own language link in the top bar (it reads
 // "हिंदी" or "English"); the new choice is remembered too.
-(() => {
+sandpaper.run('irctc/remember-language', () => {
   const KEY = 'sandpaper:irctc-language';
   const LABELS = { 'हिंदी': 'hi', English: 'en' };
   const label = (el) => LABELS[(el.textContent || '').trim()] || null;
@@ -77,4 +77,4 @@
   observer.observe(document.documentElement, { childList: true, subtree: true });
   // The pop-up only appears while the page starts up; stop watching after that.
   setTimeout(() => observer.disconnect(), 60000);
-})();
+});

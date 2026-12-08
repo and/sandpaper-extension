@@ -4,7 +4,7 @@
 // Once the page is scrolled, this tweak switches it to a single slim row (the menu
 // and small logos). Scroll back to the top and the full header returns, including
 // the date, text-size and language links.
-(() => {
+sandpaper.run('irctc/compact-header', () => {
   const CLASS = 'spch-compact';
   const ENTER = 80; // scroll past this to go compact
   const LEAVE = 20; // scroll back above this to restore; the gap stops flicker
@@ -31,4 +31,4 @@
     { passive: true }
   );
   update();
-})();
+});

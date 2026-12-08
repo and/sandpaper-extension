@@ -2,7 +2,7 @@
 // Hovering "Accept current change" / "Accept incoming change" / "Accept both changes"
 // in GitHub's web conflict editor tints the lines that will be KEPT (green) and the
 // lines that will be REMOVED (red, struck through). Marker lines are always removed.
-(() => {
+sandpaper.run('github/conflict-hover', () => {
   const LABEL = /^accept\s+(current|incoming|both)\s+changes?$/i;
   const LINE_SELECTOR = ".CodeMirror-line, .cm-line"; // CodeMirror 5 and 6
   const EDITOR_SELECTOR = ".CodeMirror, .cm-editor";
@@ -108,4 +108,4 @@
   document.addEventListener("focusout", onLeave, true);
   // After a click the editor rewrites the block; drop any leftover tint.
   document.addEventListener("click", () => setTimeout(clear, 0), true);
-})();
+});

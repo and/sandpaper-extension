@@ -1,29 +1,29 @@
-:root { --ink: #1c1b1a; --soft: #5f5b57; --line: #e4dfda; --bg: #faf8f6; --card: #fff; --brick: #c5542b; --brick-ink: #9c3f1e; }
-@media (prefers-color-scheme: dark) {
-  :root { --ink: #f1ece8; --soft: #aba39c; --line: #37322e; --bg: #181614; --card: #211e1b; --brick: #e0734a; --brick-ink: #f0906c; }
-}
-* { box-sizing: border-box; }
-body { margin: 0; width: 320px; padding: 16px; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-h1 { margin: 0; font-size: 18px; line-height: 1.2; }
-h2 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); }
-p { margin: 0; }
-.soft { color: var(--soft); }
-.small { font-size: 12px; }
-section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
-#update { border-color: var(--brick); }
-#update h2 { color: var(--brick-ink); text-transform: none; letter-spacing: 0; font-size: 14px; }
-#update pre { margin: 0 0 10px; max-height: 120px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: inherit; font-size: 13px; }
-.button { display: inline-block; margin-bottom: 8px; padding: 7px 12px; border-radius: 8px; background: var(--brick); color: #fff; font-weight: 600; text-decoration: none; }
-.tweaks { list-style: none; margin: 0; padding: 0; }
-.tweaks li { padding: 4px 0; }
-.tweaks .site { font-weight: 600; }
-nav { display: flex; flex-direction: column; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--card); }
-nav a { padding: 9px 12px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+@import url("../assets/ui.css");
+body { width: 340px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+h2 { margin: 0; }
+#update { padding: 14px; border-radius: 14px; background: var(--brick); color: #fff; }
+#update h2 { font: 700 18px/1.2 var(--display); }
+#update pre { margin: 8px 0 12px; max-height: 110px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 13px/1.45 var(--body); }
+#update .btn { border-color: #fff; }
+#update .small { margin-top: 10px; font-size: 12px; }
+#tweaks-box { padding: 14px; }
+.box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--soft); }
+.box-head h2 { font-weight: 500; }
+.close { flex: none; width: 44px; height: 44px; margin: -12px -12px -12px 0; border: 0; border-radius: 50%; background: none; color: var(--soft); font-size: 20px; line-height: 1; cursor: pointer; }
+.close:hover, .close:focus-visible { color: var(--ink); background: var(--line-2); }
+.tweaks { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tweaks li { display: flex; gap: 6px; align-items: baseline; }
+.tweaks .site { flex: none; font-weight: 600; }
+.tweaks .site::after { content: " ·"; color: var(--soft); font-weight: 400; }
+.tweaks li > span:nth-child(2) { color: var(--soft); }
+.tweaks .off { text-decoration: line-through; }
+.tweaks .state { margin-left: auto; flex: none; color: var(--soft); font: 12px/1.4 var(--body); }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 10px; font-size: 13px; font-weight: 600; }
+.row a { padding: 6px 0; }
+nav { display: flex; flex-direction: column; overflow: hidden; }
+nav a { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--line-2); }
 nav a:last-child { border-bottom: 0; }
-nav a:hover, nav a:focus-visible { background: var(--bg); color: var(--brick-ink); }
-footer { line-height: 1.4; }
-.box-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.close { flex: none; margin: -6px -6px 0 0; width: 28px; height: 28px; border: 0; border-radius: 6px; background: none; color: var(--soft); font-size: 20px; line-height: 1; cursor: pointer; }
-.close:hover, .close:focus-visible { background: var(--bg); color: var(--ink); }
-.more { display: inline-block; margin-top: 8px; color: var(--brick-ink); font-size: 13px; }
+nav a::after { content: "\2197"; color: var(--soft); }
+nav a.here::after { content: "\2192"; }
+nav a:hover, nav a:focus-visible { background: var(--ground); }
+footer { color: var(--soft); font-size: 12px; line-height: 1.4; text-align: center; }

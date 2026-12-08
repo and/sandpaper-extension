@@ -1,0 +1,115 @@
+/* Sandpaper gallery. Direction: daylight. A cool light ground, white cards, one garnet accent, the colour of the paper itself.
+   The one recurring idea: the rough capture has a dashed square frame, the smooth one a rounded frame. */
+:root {
+  --ground: #f5f6f8; --card: #ffffff; --ink: #15181d; --soft: #555c66; --line: #dde0e5; --line-2: #eceef1; --edge: #c9cdd4;
+  --brick: #a8434a; --brick-deep: #8e353c; --info: #1b4f96; --info-bg: #e6f0fb; --bad: #a3261e; --bad-bg: #fbe9e7; --chip: #f0f1f4;
+  --display: "Space Grotesk", "Arial Narrow", sans-serif;
+  --body: "Inter", system-ui, "Helvetica Neue", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, figure, ol { margin: 0; }
+a { color: var(--ink); text-underline-offset: 3px; }
+a:hover { color: var(--brick); }
+:focus-visible { outline: 2.5px solid var(--brick); outline-offset: 3px; border-radius: 4px; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 5; padding: 12px 16px; background: var(--ink); color: #fff; border-radius: 999px; }
+.skip:focus { top: 12px; color: #fff; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: 32px; padding-right: 32px; }
+.label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.btn { display: inline-block; padding: 13px 24px; border: 1px solid var(--edge); border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 600; text-decoration: none; transition: transform .12s ease, background .12s ease; }
+.btn:hover { transform: translateY(-1px); color: var(--ink); background: var(--line-2); }
+.btn.primary { background: var(--brick); border-color: var(--brick); color: #fff; }
+.btn.primary:hover { background: var(--brick-deep); color: #fff; }
+.btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; padding: 11px 18px; }
+.btn.dark:hover { background: #2b3038; color: #fff; }
+
+/* ---------- top bar */
+.top { background: var(--card); border-bottom: 1px solid var(--line); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-top: 14px; padding-bottom: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 20px/1 var(--display); text-decoration: none; }
+.brand img { width: 28px; height: 28px; }
+.bar nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; font-size: 15px; font-weight: 500; }
+.bar nav a:not(.btn) { padding: 12px 0; text-decoration: none; }
+
+/* ---------- hero */
+.hero { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 48px; padding-top: 88px; padding-bottom: 72px; }
+.pitch { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.eyebrow { color: var(--brick); font-size: 13px; text-transform: uppercase; }
+h1 { font: 700 clamp(40px, 6.2vw, 68px)/1.02 var(--display); letter-spacing: -.03em; }
+.lede { max-width: 580px; color: var(--soft); font-size: 20px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.covered { flex: 1 1 280px; display: flex; flex-direction: column; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+.covered .label { color: var(--soft); text-transform: uppercase; padding-bottom: 6px; }
+.covered a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-2); text-decoration: none; }
+.covered a strong { font: 700 24px/1.2 var(--display); }
+.covered a span { color: var(--soft); font-size: 14px; }
+.covered p:last-child { padding-top: 14px; color: var(--soft); font-size: 14px; }
+
+/* ---------- tweaks */
+main { padding-bottom: 72px; }
+.site { display: flex; flex-direction: column; gap: 24px; }
+.site + .site, .people-wrap { margin-top: 56px; }
+.site-head { display: flex; align-items: baseline; gap: 14px; }
+h2 { font: 700 34px/1.15 var(--display); letter-spacing: -.02em; }
+.site-head .count { color: var(--soft); }
+.tweak { display: flex; flex-wrap: wrap; gap: 32px; padding: 32px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; scroll-margin-top: 16px; }
+.tweak .words { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.tweak .id { color: var(--soft); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 13px; }
+.tweak h3 { font: 700 26px/1.15 var(--display); letter-spacing: -.01em; }
+.tweak .words p { color: var(--soft); }
+.tweak .words p strong { color: var(--ink); }
+.tweak .where, .tweak .stores { font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; font-size: 13px; font-weight: 500; }
+.chips > * { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--chip); text-decoration: none; }
+.chips img { width: 18px; height: 18px; border-radius: 50%; margin-left: -4px; }
+.chips .status { display: inline-block; }
+.status.working { background: var(--info-bg); color: var(--info); }
+.status.broken { background: var(--bad-bg); color: var(--bad); }
+.status.unverified { background: none; border: 1px dashed var(--edge); color: var(--soft); }
+.check summary { cursor: pointer; padding: 10px 0; font-weight: 600; font-size: 14px; }
+.check ol { padding-left: 20px; color: var(--soft); font-size: 14px; }
+.check li + li { margin-top: 6px; }
+.shots { flex: 2 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.shots.side { flex-direction: row; flex-wrap: wrap; }
+.shots figure { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.shots.side figure { flex: 1 1 240px; }
+.shots figcaption { text-transform: uppercase; }
+.shots .before figcaption { color: var(--brick); }
+.shots .after figcaption { color: var(--info); }
+.shots img, .shots video, .shots .empty { display: block; width: 100%; height: auto; }
+.shots .before img, .shots .before video, .shots .empty { border: 1px dashed #b9bec7; }
+.shots .after img, .shots .after video { border: 1px solid var(--edge); border-radius: 14px; }
+.shots .empty { padding: 40px 16px; text-align: center; color: var(--soft); text-transform: uppercase; }
+
+/* ---------- contributors */
+.people-wrap { padding-bottom: 72px; }
+.people { display: flex; flex-wrap: wrap; gap: 16px; }
+.contributor { display: flex; align-items: center; gap: 14px; flex: 0 1 300px; padding: 16px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; text-decoration: none; }
+.contributor img { border-radius: 50%; }
+.contributor strong, .contributor small { display: block; }
+.contributor small { color: var(--soft); font-size: 14px; }
+.note { color: var(--soft); font-size: 14px; }
+
+/* ---------- the next tweak: an empty slot at the end of the list, holding the two ways to help */
+.next { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 56px; padding: 32px; background: #fbf1f1; border: 2px dashed var(--brick); border-radius: 20px; scroll-margin-top: 16px; }
+.next .words { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.next .label { color: var(--brick); }
+.next h2 { line-height: 1.1; }
+.next .words p:last-child, .way p { color: var(--soft); }
+.ways { flex: 2 1 420px; min-width: 0; display: flex; flex-wrap: wrap; gap: 16px; }
+.way { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; scroll-margin-top: 16px; }
+.way h3 { font: 700 22px/1.2 var(--display); }
+.way p { font-size: 15px; }
+.way .btn { margin-top: auto; padding: 13px 22px; }
+.way .small { font-size: 13px; }
+.end { border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; }
+.end .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 24px; padding-bottom: 32px; }
+
+@media (max-width: 640px) {
+  .wrap { padding-left: 20px; padding-right: 20px; }
+  .hero { padding-top: 48px; padding-bottom: 48px; }
+  .tweak, .next { padding: 20px; }
+  .lede { font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }

@@ -6,33 +6,35 @@
 <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-<header>
-  <img src="../icons/icon48.png" alt="" width="32" height="32">
-  <div>
-    <h1>Sandpaper</h1>
-    <p id="version" class="soft"></p>
-  </div>
+<header class="brand">
+  <img src="../icons/icon48.png" alt="" width="30" height="30">
+  <h1>Sandpaper</h1>
+  <span id="version" class="v label"></span>
 </header>
 
 <section id="update" hidden>
   <h2 id="update-title"></h2>
   <pre id="update-notes"></pre>
-  <a id="update-link" class="button" target="_blank" rel="noopener">Get the update</a>
-  <p class="soft small">Download the zip, replace the extension's folder with its contents, then reload Sandpaper in chrome://extensions.</p>
+  <a id="update-link" class="btn" target="_blank" rel="noopener">Get the update</a>
+  <p class="small">Download the zip, replace the extension's folder with its contents, then reload Sandpaper in chrome://extensions.</p>
 </section>
 
-<section id="tweaks-box">
+<section id="tweaks-box" class="card">
   <div class="box-head">
-    <h2>Tweaks in this version</h2>
+    <h2 class="label">Tweaks in this version</h2>
     <button id="tweaks-close" class="close" type="button" aria-label="Hide the list of tweaks" title="Hide this list">&times;</button>
   </div>
   <ul id="tweaks" class="tweaks"><li class="soft">Loading…</li></ul>
-  <a id="tweaks-notes" class="more" target="_blank" rel="noopener" href="https://github.com/and/sandpaper-extension/releases">Release notes</a>
+  <div class="row">
+    <a id="settings-link" href="#">Choose which tweaks run</a>
+    <a id="tweaks-notes" target="_blank" rel="noopener" href="https://github.com/and/sandpaper-extension/releases">Release notes</a>
+  </div>
 </section>
 
-<nav>
-  <a id="tweaks-open" href="#" hidden>Tweaks in this version</a>
-  <a target="_blank" rel="noopener" href="https://and.github.io/sandpaper-extension/">Gallery: see every tweak</a>
+<nav class="card">
+  <a id="tweaks-open" class="here" href="#" hidden>Tweaks in this version</a>
+  <a id="settings-nav" class="here" href="#">Switch tweaks on or off</a>
+  <a target="_blank" rel="noopener" href="https://and.github.io/sandpaper-extension/">See all tweaks, before and after</a>
   <a target="_blank" rel="noopener" href="https://github.com/and/sandpaper-extension/issues/new?template=rough-spot.yml">Report a rough spot</a>
   <a target="_blank" rel="noopener" href="https://github.com/and/sandpaper-extension/issues/new?template=broken-tweak.yml">Report a broken tweak</a>
   <a target="_blank" rel="noopener" href="https://github.com/and/sandpaper-extension/blob/main/CONTRIBUTING.md">Contribute a tweak</a>
@@ -41,10 +43,11 @@
   <a target="_blank" rel="noopener" href="https://github.com/and/sandpaper-extension">Source on GitHub</a>
 </nav>
 
-<footer class="soft small">
+<footer>
   Tweaks run only in your browser and send nothing. Opening this menu asks GitHub for the latest version number, at most once every six hours.
   <span id="checked"></span>
 </footer>
+<script src="../core/catalog.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

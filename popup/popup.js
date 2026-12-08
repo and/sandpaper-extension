@@ -4,12 +4,11 @@
   const RELEASES_PAGE = 'https://github.com/and/sandpaper-extension/releases';
   const CACHE_KEY = 'sandpaper:latest-release';
   const CACHE_FOR = 6 * 60 * 60 * 1000;
-  const SITE_NAMES = { github: 'GitHub', irctc: 'IRCTC' };
 
   const manifest = chrome.runtime.getManifest();
   const $ = (id) => document.getElementById(id);
 
-  $('version').textContent = `Version ${manifest.version}`;
+  $('version').textContent = `v${manifest.version}`;
   $('notes-link').href = `${RELEASES_PAGE}/tag/v${manifest.version}`;
   $('notes-link').textContent = `What's new in ${manifest.version}`;
   $('tweaks-notes').href = `${RELEASES_PAGE}/tag/v${manifest.version}`;
@@ -31,34 +30,35 @@
   $('tweaks-close').addEventListener('click', () => showTweakList(false));
   $('tweaks-open').addEventListener('click', (event) => { event.preventDefault(); showTweakList(true); });
 
-  // ---- tweaks in this build, read from the manifest and each tweak's tweak.json
+  // ---- tweaks in this build, with whether each is switched on
   async function listTweaks() {
-    const folders = new Set();
-    for (const block of manifest.content_scripts || []) {
-      for (const file of block.js || []) {
-        const match = /^(tweaks\/[^/]+\/[^/]+)\//.exec(file);
-        if (match) folders.add(match[1]);
-      }
-    }
+    const [tweaks, off] = await Promise.all([Sandpaper.tweaks(), Sandpaper.disabled()]);
     const list = $('tweaks');
     list.textContent = '';
-    for (const folder of [...folders].sort()) {
-      const [, site, id] = folder.split('/');
-      let title = id;
-      try {
-        const info = await (await fetch(chrome.runtime.getURL(`${folder}/tweak.json`))).json();
-        if (info && typeof info.title === 'string') title = info.title;
-      } catch (e) {
-        // No description packaged for this tweak: fall back to its folder name.
-      }
+    for (const tweak of tweaks) {
       const item = document.createElement('li');
-      const name = document.createElement('span');
-      name.className = 'site';
-      name.textContent = `${SITE_NAMES[site] || site}: `;
-      item.append(name, title);
+      const site = document.createElement('span');
+      site.className = 'site';
+      site.textContent = tweak.siteName;
+      const title = document.createElement('span');
+      title.textContent = tweak.title;
+      item.append(site, title);
+      if (off.has(tweak.id)) {
+        title.className = 'off';
+        const state = document.createElement('span');
+        state.className = 'state';
+        state.textContent = 'Off';
+        item.append(state);
+      }
       list.append(item);
     }
-    if (!folders.size) list.textContent = 'No tweaks in this build.';
+    if (!tweaks.length) list.textContent = 'No tweaks in this build.';
+  }
+  for (const id of ['settings-link', 'settings-nav']) {
+    $(id).addEventListener('click', (event) => {
+      event.preventDefault();
+      chrome.runtime.openOptionsPage();
+    });
   }
 
   // ---- update check

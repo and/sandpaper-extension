@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandpaper settings</title>
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <header class="brand">
+    <img src="../icons/icon48.png" alt="" width="28" height="28">
+    <h1>Sandpaper</h1>
+    <span id="version" class="v label"></span>
+  </header>
+
+  <div class="intro">
+    <h2>Your tweaks</h2>
+    <p class="soft">You know how you use these sites. Keep what helps, switch off what does not. Every tweak is on unless you switch it off.</p>
+  </div>
+
+  <div class="tools">
+    <label class="search">
+      <span class="label">Search sites and tweaks</span>
+      <input id="search" type="search" placeholder="Search sites and tweaks" autocomplete="off">
+    </label>
+    <p id="summary" class="label soft" aria-live="polite"></p>
+  </div>
+
+  <div id="sites"></div>
+  <p id="empty" class="empty soft" hidden>No site or tweak matches that search.</p>
+
+  <p id="saved" class="saved label" role="status" aria-live="polite"></p>
+  <footer class="soft">
+    <p>A change takes effect the next time a page loads. Reload any tab that is already open.</p>
+    <p>Your choices stay in this browser. <a href="https://and.github.io/sandpaper-extension/" target="_blank" rel="noopener">See every tweak with before and after pictures</a>.</p>
+  </footer>
+</main>
+<script src="../core/catalog.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

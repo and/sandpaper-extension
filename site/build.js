@@ -73,43 +73,80 @@ function loadTweaks() {
   return out;
 }
 
-function mediaBlock(t, slot, caption) {
+const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version;
+const siteName = (site) => (SITES[site] || { name: site }).name;
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// Width and height of a PNG, GIF or JPEG, read from the file's first bytes. Null for anything else.
+function imageSize(file) {
+  try {
+    const b = fs.readFileSync(file);
+    if (b.toString('latin1', 1, 4) === 'PNG') return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+    if (b.toString('latin1', 0, 3) === 'GIF') return { w: b.readUInt16LE(6), h: b.readUInt16LE(8) };
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      let i = 2;
+      while (i + 9 < b.length) {
+        if (b[i] !== 0xff) return null;
+        const marker = b[i + 1];
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+    }
+  } catch (e) { /* fall through */ }
+  return null;
+}
+
+function mediaBlock(t, slot) {
   const m = t.media[slot];
-  const label = slot === 'before' ? 'The rough spot' : 'With Sandpaper';
+  const label = slot === 'before' ? 'Before' : 'After';
   let inner;
-  if (!m) inner = `<div class="empty">No capture yet</div>`;
+  if (!m) inner = `<div class="empty label">No capture yet</div>`;
   else if (m.kind === 'video') inner = `<video src="${esc(m.out)}" controls muted loop playsinline></video>`;
-  else inner = `<img src="${esc(m.out)}" alt="${esc(label)}: ${esc(t.title)}" loading="lazy">`;
-  return `<figure class="${slot}"><div class="tag">${label}</div>${inner}<figcaption>${esc(caption)}</figcaption></figure>`;
+  else {
+    const size = imageSize(m.src);
+    inner = `<img src="${esc(m.out)}" alt="${label}: ${esc(t.title)}"${size ? ` width="${size.w}" height="${size.h}"` : ''} loading="lazy">`;
+  }
+  return `<figure class="${slot}"><figcaption class="label">${label}</figcaption>${inner}</figure>`;
 }
 
 function checked(t) {
   const c = t.last_checked;
   if (!c) return '';
   const when = new Date(c.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  return `<span class="checked">Last checked <time datetime="${esc(c.date)}">${esc(when)}</time>, ${esc(HOW[c.how])}</span>`;
+  return ` · checked <time datetime="${esc(c.date)}">${esc(when)}</time> ${esc(HOW[c.how])}`;
 }
 
 function card(t) {
   const s = STATUS[t.status] || STATUS.unverified;
   const people = (t.contributors || [])
-    .map((u) => `<a class="person" href="https://github.com/${esc(u)}"><img src="https://github.com/${esc(u)}.png?size=48" alt="" width="24" height="24">${esc(u)}</a>`)
+    .map((u) => `<a href="https://github.com/${esc(u)}"><img src="https://github.com/${esc(u)}.png?size=36" alt="" width="18" height="18" loading="lazy">by @${esc(u)}</a>`)
     .join('');
-  return `<article class="card" id="${esc(t.site)}-${esc(t.id)}">
-  <header>
+  const demo = t.demo_url ? ` <a href="${esc(t.demo_url)}">Open the demo page</a>${t.needs_login ? ' (needs a sign-in with access)' : ''}.` : '';
+  const steps = Array.isArray(t.how_to_check) && t.how_to_check.length
+    ? `<details class="check"><summary>How to check it yourself</summary><ol>${t.how_to_check.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details>`
+    : '';
+  // Tall captures sit side by side; wide strips stack.
+  const sizes = ['before', 'after'].map((slot) => t.media[slot] && t.media[slot].kind === 'image' && imageSize(t.media[slot].src)).filter(Boolean);
+  const side = sizes.length > 0 && sizes.every((x) => x.w / x.h < 2.6);
+  return `<article class="tweak" id="${esc(t.site)}-${esc(t.id)}">
+  <div class="words">
+    <p class="id label">${esc(t.site)}/${esc(t.id)}</p>
     <h3>${esc(t.title)}</h3>
-    <span class="state"><span class="status ${esc(t.status)}" title="${esc(s.note)}">${esc(s.label)}</span>${checked(t)}</span>
-  </header>
-  ${t.page ? `<p class="where">Where: ${esc(t.page)}${t.demo_url ? ` · <a href="${esc(t.demo_url)}">Demo page</a>${t.needs_login ? ' (needs a GitHub sign-in with access)' : ''}` : ''}</p>` : ''}
-  <div class="pair">
-    ${mediaBlock(t, 'before', t.problem)}
-    ${mediaBlock(t, 'after', t.fix)}
+    <p><strong>Rough:</strong> ${esc(t.problem)}</p>
+    <p><strong>Smooth:</strong> ${esc(t.fix)}</p>
+    ${t.page ? `<p class="where">Where: ${esc(t.page)}.${demo}</p>` : ''}
+    ${t.stores ? `<p class="stores">Remembers on your device: ${esc(t.stores)}</p>` : ''}
+    ${steps}
+    <div class="chips">
+      <span class="status ${esc(t.status)}" title="${esc(s.note)}">${esc(s.label)}${checked(t)}</span>
+      ${people}
+      <a href="${REPO}/tree/main/${esc(t.where)}">Source</a>
+    </div>
   </div>
-  ${t.stores ? `<p class="stores">Remembers on your device: ${esc(t.stores)}</p>` : ''}
-  <footer>
-    <span class="by">Contributed by ${people}</span>
-    <a class="source" href="${REPO}/tree/main/${esc(t.where)}">View source</a>
-  </footer>
+  <div class="shots${side ? ' side' : ''}">
+    ${mediaBlock(t, 'before')}
+    ${mediaBlock(t, 'after')}
+  </div>
 </article>`;
 }
 
@@ -123,29 +160,27 @@ function contributorsSection(tweaks) {
   }
   const sorted = [...people.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   const cards = sorted.map(([user, list]) => `<a class="contributor" href="https://github.com/${esc(user)}">
-      <img src="https://github.com/${esc(user)}.png?size=96" alt="" width="48" height="48" loading="lazy">
-      <span><strong>${esc(user)}</strong><span class="small">${list.length} ${list.length === 1 ? 'tweak' : 'tweaks'}: ${esc(list.map((t) => (SITES[t.site] || { name: t.site }).name).filter((v, i, a) => a.indexOf(v) === i).join(', '))}</span></span>
+      <img src="https://github.com/${esc(user)}.png?size=104" alt="" width="52" height="52" loading="lazy">
+      <span><strong>${esc(user)}</strong><small>${count(list.length, 'tweak')} · ${esc([...new Set(list.map((t) => siteName(t.site)))].join(', '))}</small></span>
     </a>`).join('\n    ');
-  return `<section id="contributors">
-    <h2>Contributors <span class="count">${sorted.length} ${sorted.length === 1 ? 'person' : 'people'}</span></h2>
-    <p class="lede small-lede">Everyone who has contributed a tweak. <a href="${REPO}/graphs/contributors">See all code contributors on GitHub</a>.</p>
+  return `<section class="site wrap people-wrap" id="contributors">
+    <div class="site-head"><h2>Contributors</h2><span class="count label">${count(sorted.length, 'person').replace('persons', 'people')}</span></div>
     <div class="people">
     ${cards}
     </div>
+    <p class="note">Everyone credited on a tweak. <a href="${REPO}/graphs/contributors">All code contributors on GitHub</a>.</p>
   </section>`;
 }
 
 function page(tweaks) {
   const bySite = {};
   for (const t of tweaks) (bySite[t.site] = bySite[t.site] || []).push(t);
-  const sections = Object.keys(bySite).sort().map((site) => {
-    const info = SITES[site] || { name: site };
-    const n = bySite[site].length;
-    return `<section>
-  <h2>${esc(info.name)} <span class="count">${n} ${n === 1 ? 'tweak' : 'tweaks'}</span></h2>
-  ${bySite[site].map(card).join('\n')}
-</section>`;
-  }).join('\n');
+  const sites = Object.keys(bySite).sort();
+  const sections = sites.map((site) => `<section class="site" id="${esc(site)}">
+  <div class="site-head"><h2>${esc(siteName(site))}</h2><span class="count label">${count(bySite[site].length, 'tweak')}</span></div>
+  ${bySite[site].map((t) => card(t)).join('\n')}
+</section>`).join('\n');
+  const covered = sites.map((site) => `<a href="#${esc(site)}"><strong>${esc(siteName(site))}</strong><span>${count(bySite[site].length, 'tweak')}</span></a>`).join('\n      ');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -164,106 +199,71 @@ function page(tweaks) {
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icon128.png">
-<style>
-:root{--ink:#1c1b1a;--soft:#5f5b57;--line:#e4dfda;--bg:#faf8f6;--card:#fff;--brick:#c5542b;--brick-ink:#9c3f1e}
-@media (prefers-color-scheme:dark){:root{--ink:#f1ece8;--soft:#aba39c;--line:#37322e;--bg:#181614;--card:#211e1b;--brick:#e0734a;--brick-ink:#f0906c}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:var(--brick-ink)}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-.top{padding:56px 0 36px;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:16px}
-.brand img{width:56px;height:56px}
-h1{margin:0;font-size:36px;line-height:1.15;letter-spacing:-.02em}
-.lede{max-width:62ch;margin:16px 0 20px;color:var(--soft);font-size:18px}
-.actions{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-block;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}
-.btn.primary{background:var(--brick);border-color:var(--brick);color:#fff}
-section{padding:40px 0 8px}
-h2{margin:0 0 20px;font-size:24px}
-.count{font-size:14px;font-weight:400;color:var(--soft);margin-left:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:24px}
-.card header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
-h3{margin:0;font-size:20px}
-.status{font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--soft);white-space:nowrap}
-.status.working{color:#1a7f37;border-color:#1a7f37}
-.status.broken{color:#cf222e;border-color:#cf222e}
-.status.built-in{color:#0969da;border-color:#0969da}
-.state{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.checked{font-size:13px;color:var(--soft)}
-.where{margin:6px 0 0;color:var(--soft);font-size:14px}
-.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin:20px 0}
-figure{margin:0;min-width:0}
-.tag{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;color:var(--soft)}
-.after .tag{color:var(--brick-ink)}
-figure img,figure video,.empty{display:block;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.empty{aspect-ratio:16/9;display:grid;place-items:center;color:var(--soft);font-size:14px;border-style:dashed}
-figcaption{margin-top:10px;font-size:15px}
-.stores{margin:0 0 16px;font-size:14px;color:var(--soft)}
-.card footer{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
-.by{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.person{display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none}
-.person img{border-radius:50%}
-.small-lede{font-size:15px;margin:-8px 0 20px}
-.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.contributor{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink)}
-.contributor:hover{border-color:var(--brick)}
-.contributor img{border-radius:50%;flex:none}
-.contributor span{display:flex;flex-direction:column;min-width:0}
-.contributor .small{color:var(--soft)}
-.involve .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;scroll-margin-top:16px}
-.panel ol{padding-left:20px;margin:12px 0}
-.panel li{margin:6px 0}
-.small{font-size:14px;color:var(--soft)}
-.end{padding:32px 0 56px;color:var(--soft);font-size:14px}
-</style>
+<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <div class="brand"><img src="icon.svg" alt=""><h1>Sandpaper</h1></div>
-    <p class="lede">${esc(TAGLINE)} Each entry shows the rough spot, the fix, who contributed it and when it was last checked.</p>
+<a class="skip" href="#tweaks">Skip to the tweaks</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top"><img src="icon.svg" alt="">Sandpaper</a>
+    <nav>
+      <a href="#tweaks">Tweaks</a>
+      <a href="#contributors">Contributors</a>
+      <a href="#involved">Get involved</a>
+      <a href="${REPO}">GitHub</a>
+      <a class="btn dark" href="${REPO}/releases/latest">Get the extension</a>
+    </nav>
+  </div>
+</header>
+<section class="hero wrap" id="top">
+  <div class="pitch">
+    <p class="eyebrow label">A community Chrome extension · v${esc(VERSION)}</p>
+    <h1>Small fixes for the rough spots on everyday websites.</h1>
+    <p class="lede">Each tweak smooths one annoyance on one site. Nothing is collected, nothing is sent anywhere, and you can switch any tweak off.</p>
     <div class="actions">
-      <a class="btn primary" href="${REPO}/releases/latest">Install</a>
+      <a class="btn primary" href="${REPO}/releases/latest">Get the extension</a>
       <a class="btn" href="#report">Report a rough spot</a>
-      <a class="btn" href="#contribute">Contribute a tweak</a>
-      <a class="btn" href="#contributors">Contributors</a>
     </div>
   </div>
-  ${sections || '<section><p>No tweaks yet.</p></section>'}
-  ${contributorsSection(tweaks)}
-  <section class="involve">
-    <h2>Get involved</h2>
-    <div class="cols">
-      <div class="panel" id="report">
-        <h3>Found a rough spot?</h3>
-        <p>If something on a website confuses you or slows you down, tell us. You do not need to code; a developer can build the fix.</p>
-        <ol>
-          <li>Open a "Rough spot" issue.</li>
-          <li>Give the page address. If it needs a sign-in, describe how to get there.</li>
-          <li>Say what is confusing and what you would expect.</li>
-          <li>Attach a screenshot or short recording, with anything private cropped out.</li>
-        </ol>
-        <p><a class="btn primary" href="${REPO}/issues/new?template=rough-spot.yml">Report a rough spot</a></p>
-        <p class="small">A tweak stopped working? <a href="${REPO}/issues/new?template=broken-tweak.yml">Report a broken tweak</a>.</p>
-      </div>
-      <div class="panel" id="contribute">
-        <h3>Contribute a tweak</h3>
-        <p>A tweak is a small script that fixes one rough spot on one site. A contribution includes:</p>
-        <ol>
-          <li>The script, in its own folder.</li>
-          <li>A public demo page address where the rough spot can be seen, so the daily automated check can test it.</li>
-          <li>A before image and an after image or GIF, captured from the demo page.</li>
-          <li>A short description and your GitHub username, for this gallery.</li>
-        </ol>
-        <p>Every tweak is reviewed before it ships: no network requests, no data collection, no remote code.</p>
-        <p><a class="btn" href="${REPO}/blob/main/CONTRIBUTING.md">Read the contributing guide</a></p>
-      </div>
+  <aside class="covered">
+    <p class="label">Sites covered so far</p>
+      ${covered || '<p>None yet.</p>'}
+    <p>Your site missing? Tell us what annoys you and someone may smooth it.</p>
+  </aside>
+</section>
+<main id="tweaks" class="wrap">
+${sections || '<section class="site"><p>No tweaks yet.</p></section>'}
+<article class="next" id="involved">
+  <div class="words">
+    <p class="label">The next tweak</p>
+    <h2>Your rough spot goes here.</h2>
+    <p>Every tweak above started with someone getting annoyed. If a site trips you up in the same small way every day, this card is waiting for it.</p>
+  </div>
+  <div class="ways">
+    <div class="way" id="report">
+      <h3>Report it</h3>
+      <p>No code needed. Say which site and page, what gets in your way, and add a screenshot with anything private cropped out.</p>
+      <a class="btn primary" href="${REPO}/issues/new?template=rough-spot.yml">Report a rough spot</a>
+      <p class="small">A tweak stopped working? <a href="${REPO}/issues/new?template=broken-tweak.yml">Report a broken tweak</a>.</p>
     </div>
-  </section>
-  <p class="end">Sandpaper collects nothing. Tweaks run only in your browser. ${tweaks.length} ${tweaks.length === 1 ? 'tweak' : 'tweaks'}. Built from the <a href="${REPO}">sandpaper-extension</a> repository.</p>
-</div>
+    <div class="way" id="contribute">
+      <h3>Build it</h3>
+      <p>One folder per tweak, with a public demo page, a before and after capture and steps to check it. A checker tells you what your pull request is missing.</p>
+      <a class="btn dark" href="${REPO}/blob/main/CONTRIBUTING.md">Read the guide</a>
+      <p class="small">No network requests, no data collection, no remote code.</p>
+    </div>
+  </div>
+</article>
+</main>
+${contributorsSection(tweaks)}
+<footer class="end">
+  <div class="wrap">
+    <span>Sandpaper collects nothing. Tweaks run only in your browser.</span>
+    <span><a href="${REPO}">Source</a> · <a href="${REPO}/releases">Releases</a> · <a href="${REPO}/graphs/contributors">Contributors</a> · MIT licence</span>
+  </div>
+</footer>
 </body>
 </html>
 `;
@@ -280,6 +280,11 @@ for (const f of ['icon.svg', 'icon32.png', 'icon128.png']) {
   fs.copyFileSync(path.join(ROOT, 'icons', f), path.join(DIST, f));
 }
 fs.copyFileSync(path.join(__dirname, 'social.png'), path.join(DIST, 'social.png'));
+fs.copyFileSync(path.join(__dirname, 'style.css'), path.join(DIST, 'style.css'));
+fs.mkdirSync(path.join(DIST, 'fonts'), { recursive: true });
+for (const f of fs.readdirSync(path.join(ROOT, 'assets', 'fonts'))) {
+  if (/\.(woff2|css|txt)$/.test(f)) fs.copyFileSync(path.join(ROOT, 'assets', 'fonts', f), path.join(DIST, 'fonts', f));
+}
 for (const t of tweaks) {
   for (const m of Object.values(t.media)) {
     fs.mkdirSync(path.dirname(path.join(DIST, m.out)), { recursive: true });
