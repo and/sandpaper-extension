@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Builds the installable extension zip: only the files Chrome needs.
-# Usage: tools/package.sh            -> tools/dist/sandpaper-<version>.zip
+# Usage: tools/package.sh            -> tools/dist/sandpaper-<version>.zip (for loading unpacked)
+#                                   and tools/dist/sandpaper-<version>-store.zip (for the Chrome Web Store,
+#                                   which wants manifest.json at the top level of the zip)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=$(node -p "require('./manifest.json').version")
@@ -25,4 +27,5 @@ const missing = files.filter((f) => !fs.existsSync("'"$out"'/" + f));
 if (missing.length) { console.error("Missing from package: " + missing.join(", ")); process.exit(1); }
 '
 (cd tools/dist && zip -qr "sandpaper-$version.zip" "sandpaper-$version")
+(cd "$out" && zip -qr "../sandpaper-$version-store.zip" .)
 echo "tools/dist/sandpaper-$version.zip"

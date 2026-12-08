@@ -29,11 +29,16 @@ You choose what runs: the settings page lists every site and tweak with a switch
 - **Want to build a tweak?** Read the [contributing guide](CONTRIBUTING.md).
 - **Who built these?** See the [contributors](https://and.github.io/sandpaper-extension/#contributors).
 
-## Licence
+## Privacy
 
-To turn a tweak off, remove its block from `manifest.json` and reload the extension.
+Sandpaper collects nothing and sends nothing. Tweaks run only in your browser, on the sites they fix. Your choice of which tweaks are switched off stays in your browser. The only network request the extension makes is when you open its menu: it asks GitHub for the latest version number, at most once every six hours.
+
+To turn a tweak off, open the Sandpaper menu and choose "Switch tweaks on or off".
 
 ## Tests
 
 A scheduled live check opens real pages with the extension loaded and raises an issue when a tweak stops working, for example because a site changed its markup. Setup and details are in [`tests/live/README.md`](tests/live/README.md).
+
+## Licence
+
 [MIT](LICENSE)
