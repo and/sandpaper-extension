@@ -1,0 +1,33 @@
+/* The "Show differences" link and the short summary beside it */
+.spcd-summary {
+  margin-left: 8px;
+  opacity: 0.8;
+}
+
+/* Lines that are the same on both sides: step back */
+.spcd-same {
+  opacity: 0.45;
+}
+
+/* Lines that differ: a marker at the left edge, visible even when the difference is off-screen to the right */
+.spcd-changed,
+.spcd-only {
+  box-shadow: inset 4px 0 0 #bf8700 !important;
+}
+
+/* The words that differ. Blue for the current side, amber for the incoming side;
+   the incoming side is also underlined so the two are not told apart by colour alone. */
+.spcd-on ::highlight(spcd-current) {
+  background-color: rgba(9, 105, 218, 0.3);
+}
+
+.spcd-on ::highlight(spcd-incoming) {
+  background-color: rgba(191, 135, 0, 0.4);
+  text-decoration: underline;
+}
+
+.spcd-same,
+.spcd-changed,
+.spcd-only {
+  transition: opacity 80ms ease-out;
+}

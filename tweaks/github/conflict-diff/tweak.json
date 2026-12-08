@@ -1,0 +1,27 @@
+{
+  "title": "Show what differs between the two sides",
+  "problem": "When both sides of a conflict are nearly the same, the conflict editor shows two blocks of long lines that look identical. Finding the few words that differ means reading every line twice, often scrolling sideways.",
+  "fix": "A Show differences link appears beside the Accept links. Clicking it dims the lines that are the same on both sides, marks the lines that differ at their left edge, and highlights only the words that changed. Click again to hide it. It never picks a side or edits the file.",
+  "page": "A pull request's conflict editor (/pull/<number>/conflicts)",
+  "demo_url": "https://github.com/and/test/pull/2/conflicts",
+  "needs_login": true,
+  "how_to_check": [
+    "Sign in with an account that has write access to the demo repository and open the demo page.",
+    "A Show differences link appears after Accept both changes.",
+    "Click it. The lines that match on both sides are dimmed, and the summary beside the link says how many lines differ.",
+    "In the lines that differ, only the changed words are highlighted: head, email and 200 on the current side; base, text and 150 on the incoming side.",
+    "Click Hide differences. Everything returns to normal and the file is unchanged."
+  ],
+  "contributors": [
+    "and"
+  ],
+  "status": "working",
+  "last_checked": {
+    "date": "2026-12-09",
+    "how": "manual"
+  },
+  "media": {
+    "before": "media/before.png",
+    "after": "media/after.png"
+  }
+}

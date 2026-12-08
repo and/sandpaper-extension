@@ -42,6 +42,19 @@
     },
     {
       "matches": [
+        "https://github.com/*"
+      ],
+      "js": [
+        "core/gate.js",
+        "tweaks/github/conflict-diff/content.js"
+      ],
+      "css": [
+        "tweaks/github/conflict-diff/styles.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
         "https://www.irctc.co.in/nget/*"
       ],
       "js": [

@@ -19,6 +19,7 @@ You choose what runs: the settings page lists every site and tweak with a switch
 | Site | Tweak | What it does |
 | --- | --- | --- |
 | GitHub | `conflict-hover` | In the web conflict editor, hovering an Accept link shows which lines will be kept and which removed. |
+| GitHub | `conflict-diff` | In the web conflict editor, a "Show differences" link highlights the words that differ between the two sides of a conflict. |
 | IRCTC | `remember-language` | Remembers your Hindi or English choice so the language pop-up stops coming back. |
 | IRCTC | `compact-header` | Shrinks the tall pinned header to one slim row while you scroll. |
 
