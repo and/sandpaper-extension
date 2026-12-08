@@ -1,0 +1,26 @@
+# Sandpaper
+
+Smooths small rough spots on sites I use, shipped as one Chrome extension.
+
+## Install
+
+1. Open `chrome://extensions` and turn on Developer mode.
+2. Click "Load unpacked" and pick this folder.
+3. After changing any file, click the reload icon on the extension card and refresh the page.
+
+## Tweaks
+
+### GitHub (`tweaks/github/`)
+
+| Tweak | What it does |
+| --- | --- |
+| `conflict-hover` | In the web conflict editor, hovering Accept current / incoming / both tints the lines that will be kept (green) and removed (red). |
+
+## Adding a tweak
+
+1. Create `tweaks/<site>/<what-it-does>/` with a `content.js` and, if needed, a `styles.css`.
+2. Wrap the script in an IIFE and give its CSS classes a prefix of their own (`conflict-hover` uses `chp-`).
+3. Add a block for it to `content_scripts` in `manifest.json`, with the narrowest `matches` that works.
+4. Add a row to the site's table above (or a new site section).
+
+To turn a tweak off, remove its block from `manifest.json` and reload the extension.

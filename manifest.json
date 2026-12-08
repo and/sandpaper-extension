@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Sandpaper",
+  "version": "0.1.0",
+  "description": "Smooths small rough spots on sites I use. One folder per tweak under tweaks/<site>/.",
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*"],
+      "js": ["tweaks/github/conflict-hover/content.js"],
+      "css": ["tweaks/github/conflict-hover/styles.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
