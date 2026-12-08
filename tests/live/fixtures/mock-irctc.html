@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- Hand-written stand-in for IRCTC's booking page. NOT captured from IRCTC.
+     It mimics the one behaviour the tweak relies on: a language pop-up that appears
+     shortly after every load and forgets the answer. -->
+<html lang="en"><head><meta charset="utf-8"><title>Mock IRCTC</title>
+<style>body{font:14px sans-serif;margin:40px}.ui-dialog{border:1px solid #333;padding:24px;margin-top:24px;width:320px}</style></head>
+<body>
+<app-header>
+  <div><a id="toggle"><strong>हिंदी</strong></a></div>
+  <p-dialog id="host"></p-dialog>
+</app-header>
+<h1 id="heading">BOOK TICKET</h1>
+<script>
+  function setLanguage(lang) {
+    document.querySelector('#toggle strong').textContent = lang === 'hi' ? 'English' : 'हिंदी';
+    document.getElementById('heading').textContent = lang === 'hi' ? 'टिकट आरक्षण' : 'BOOK TICKET';
+  }
+  document.getElementById('toggle').addEventListener('click', () => {
+    setLanguage(document.querySelector('#toggle strong').textContent === 'हिंदी' ? 'hi' : 'en');
+  });
+  // Like the real site: the pop-up arrives a moment after load, every time.
+  setTimeout(() => {
+    const box = document.createElement('div');
+    box.className = 'ui-dialog';
+    box.innerHTML = '<p>Please select your preferred language.</p><button>हिंदी</button> <button>English</button>';
+    box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      setLanguage(b.textContent === 'हिंदी' ? 'hi' : 'en');
+      box.remove();
+    }));
+    document.getElementById('host').append(box);
+  }, 400);
+</script>
+</body></html>

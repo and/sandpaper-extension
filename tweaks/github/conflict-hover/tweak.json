@@ -5,6 +5,13 @@
   "page": "A pull request's conflict editor (/pull/<number>/conflicts)",
   "demo_url": "https://github.com/and/test/pull/2/conflicts",
   "needs_login": true,
+  "how_to_check": [
+    "Sign in with an account that has write access to the demo repository and open the demo page.",
+    "Hover Accept current change. The lines above ======= turn green and the lines below turn red.",
+    "Hover Accept incoming change. The colours swap.",
+    "Hover Accept both changes. Both sides turn green.",
+    "Move the mouse away. The colours disappear."
+  ],
   "contributors": [
     "and"
   ],

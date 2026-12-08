@@ -47,6 +47,7 @@ function loadTweaks() {
       if (!SITES[site]) errors.push(`${where}: add "${site}" to site/sites.json`);
       if (t.demo_url != null && !/^https:\/\/\S+$/.test(t.demo_url)) errors.push(`${where}/tweak.json: "demo_url" must be an https address or null`);
       if (t.stores != null && (typeof t.stores !== 'string' || !t.stores.trim())) errors.push(`${where}/tweak.json: "stores" must say in words what the tweak remembers`);
+      if (t.how_to_check != null && (!Array.isArray(t.how_to_check) || !t.how_to_check.every((x) => typeof x === 'string'))) errors.push(`${where}/tweak.json: "how_to_check" must be a list of steps`);
       if (t.needs_login != null && typeof t.needs_login !== 'boolean') errors.push(`${where}/tweak.json: "needs_login" must be true or false`);
       if (t.last_checked != null) {
         const c = t.last_checked;

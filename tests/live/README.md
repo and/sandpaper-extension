@@ -1,10 +1,30 @@
 # Live check
 
-A scheduled test that opens real pages with the extension loaded and checks each tweak still works. It is how we find out that a site changed its markup, or built the feature in.
+Scheduled tests that open real pages with the extension loaded and check each tweak still works. They are how we find out that a site changed its markup, or built the feature in.
 
-It runs every day from `.github/workflows/live-check.yml`, and can be started by hand from the Actions tab. When it fails it opens an issue labelled `live-check` (or comments on the open one).
+They run every day from `.github/workflows/live-check.yml`, and can be started by hand from the Actions tab. When one fails, the workflow opens an issue labelled `live-check` (or comments on the open one). A site that blocks the automated browser is reported as a warning, not a failure.
 
-## One-time setup
+The same tests also run on every pull request against hand-written stand-in pages in `fixtures/`. That proves the tweak's logic and the test itself, but nothing about the real site.
+
+## Tests
+
+| Test | Tweak | Needs |
+| --- | --- | --- |
+| `github-conflict-hover.spec.js` | GitHub conflict hover | A signed-in test account (see setup below) |
+| `irctc-remember-language.spec.js` | IRCTC remember language | Nothing: the page is public |
+
+## Writing a test for a new tweak
+
+Name it `<site>-<tweak>.spec.js`. Copy `irctc-remember-language.spec.js` for a public page, or `github-conflict-hover.spec.js` for one that needs a sign-in. A test should:
+
+1. Start the browser with `launchWithExtension()` from `extension.js`.
+2. With `MOCK=1`, serve a stand-in page from `fixtures/` for the site's address, so the test can run on pull requests. Keep the stand-in small and say at the top that it is hand-written.
+3. First check that the rough spot is still there. If the site has fixed it, that check should fail with a message saying the tweak may be able to retire.
+4. Then follow the tweak's `how_to_check` steps and check what should happen.
+5. If the site cannot be reached or blocks the browser, skip with a "could not check" warning instead of failing.
+6. Save only what is needed to diagnose a failure, and never a full page from a signed-in session.
+
+## One-time setup for the GitHub test
 
 The GitHub conflict editor only opens for a signed-in account with write access to a pull request that has conflicts. So the check needs:
 

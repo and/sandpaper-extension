@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   harness:
-    name: Harness self-test (stand-in page)
+    name: Harness self-test (stand-in pages)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,44 +25,35 @@ jobs:
       - run: npm run test:harness
 
   live:
-    name: Real GitHub pages
+    name: Real sites
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     env:
       CONFLICT_URL: ${{ vars.CONFLICT_URL }}
       GH_STORAGE_STATE: ${{ secrets.GH_STORAGE_STATE }}
     steps:
-      - id: config
-        name: Check that the live check is configured
+      - name: Note which checks need setup
         run: |
           if [ -z "$CONFLICT_URL" ] || [ -z "$GH_STORAGE_STATE" ]; then
-            echo "::warning::Live check skipped: set the CONFLICT_URL variable and the GH_STORAGE_STATE secret (see tests/live/README.md)."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::github/conflict-hover is skipped: it needs the CONFLICT_URL variable and the GH_STORAGE_STATE secret (see tests/live/README.md). Checks for public pages still run."
           fi
       - uses: actions/checkout@v4
-        if: steps.config.outputs.ready == 'true'
       - uses: actions/setup-node@v4
-        if: steps.config.outputs.ready == 'true'
         with:
           node-version: 22
           cache: npm
-      - if: steps.config.outputs.ready == 'true'
-        run: npm ci
-      - if: steps.config.outputs.ready == 'true'
-        run: npx playwright install --with-deps chromium
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - id: test
-        if: steps.config.outputs.ready == 'true'
         run: npm run test:live
-      - name: Keep the editor markup and screenshot
-        if: always() && steps.config.outputs.ready == 'true'
+      - name: Keep screenshots and the editor markup
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: live-check-results
           path: |
             test-results/conflict-editor.html
-            test-results/conflict-editor.png
+            test-results/*.png
           if-no-files-found: ignore
           retention-days: 30
       - name: Open or update an issue
@@ -74,14 +65,16 @@ jobs:
           gh label create live-check --color B4512F --description "A tweak failed against the real site" --force
           body="The scheduled live check failed: $RUN_URL
 
-          The run's log says which check failed, and its \`live-check-results\` artifact has the editor's current markup and a screenshot.
+          The run's log names the tweak and the check that failed, and its \`live-check-results\` artifact has screenshots.
 
-          - \"the page is still a conflict editor\" failing usually means the saved login expired or the test pull request is no longer conflicted.
-          - A hover check failing means GitHub changed the editor's markup and the tweak needs updating.
-          - \"GitHub has not built this in\" failing means GitHub may now highlight on hover itself, and the tweak can be retired."
+          - A \"still appears\" or \"is still a ...\" check failing usually means the site removed or changed the thing the tweak fixes, a saved login expired, or the demo page changed.
+          - A behaviour check failing means the site changed its markup and the tweak needs updating.
+          - \"has not built this in\" failing means the site may now do this itself, and the tweak can be retired.
+
+          A site that blocks the automated browser is reported as a warning on the run, not as a failure."
           existing=$(gh issue list --label live-check --state open --json number --jq '.[0].number')
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body "Failed again: $RUN_URL"
           else
-            gh issue create --title "Live check failed: github/conflict-hover" --label live-check --body "$body"
+            gh issue create --title "Live check failed" --label live-check --body "$body"
           fi

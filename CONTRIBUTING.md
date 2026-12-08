@@ -39,6 +39,15 @@ Give us a **public address where the rough spot can be seen**, in `demo_url`. We
 - If the page needs a sign-in, still give the address and set `needs_login` to `true`. Set up a small public demo for it if you can (for example a throwaway repository), not a page from your own work.
 - If no stable page exists, leave `demo_url` as `null` and explain how to reach the page in your pull request.
 
+### How your tweak gets tested
+
+Sites change, so every tweak needs a way to be re-checked. Give us two things:
+
+1. **`how_to_check` in `tweak.json`:** the steps to see the tweak work on the demo page, written so that someone who has never used the site can follow them. End with what should happen. This is required.
+2. **A live test, if you can:** a Playwright test at `tests/live/<site>-<tweak>.spec.js` that does those steps with the extension loaded. It runs every day against the real site and on every pull request against a stand-in page. `tests/live/README.md` shows how to write one, and the two existing tests are good starting points. If you do not write one, a maintainer writes it from your steps.
+
+In the pull request, also say whether the demo page needs a sign-in, any setup it needs (for example a throwaway repository), and anything that makes the site hard to test automatically, such as a captcha or bot protection.
+
 ### tweak.json
 
 ```json
@@ -49,6 +58,11 @@ Give us a **public address where the rough spot can be seen**, in `demo_url`. We
   "page": "Where on the site it applies",
   "demo_url": "https://example.com/a-public-page-that-shows-it",
   "needs_login": false,
+  "how_to_check": [
+    "Open the demo page.",
+    "Do the thing that shows the rough spot.",
+    "Say what should happen now that the tweak is on."
+  ],
   "stores": null,
   "contributors": ["your-github-username"],
   "status": "working",
@@ -112,7 +126,10 @@ what you can. Do not touch any other tweak.
 5. Check tweak.json: title, problem and fix are clear to someone who has never
    seen the site; contributors has my GitHub username; status and last_checked
    are honest. If demo_url is missing, ask me for a public page that shows the
-   rough spot. Never invent an address.
+   rough spot. Never invent an address. Check that how_to_check lists clear
+   steps ending in what should happen; draft them from the code if missing and
+   ask me to confirm them. If tests/live/<site>-<tweak>.spec.js is missing,
+   offer to write it, following tests/live/README.md and the existing tests.
 6. Check that media/before.* and media/after.* exist and that tweak.json points
    at them. You cannot judge what the captures show, so ask me to confirm that
    they come from the demo page and contain nothing private.

@@ -5,6 +5,12 @@
   "page": "Any page of the booking site (irctc.co.in/nget/...)",
   "demo_url": "https://www.irctc.co.in/nget/train-search",
   "needs_login": false,
+  "how_to_check": [
+    "Open the demo page in a fresh browser profile. The language pop-up appears.",
+    "Choose English in the pop-up.",
+    "Reload the page. The pop-up closes by itself and the page is in English.",
+    "Click the language link in the top bar (it reads हिंदी), then reload. The page opens in Hindi with no pop-up left open."
+  ],
   "stores": "The language you chose (hi or en), in the site's local storage on your device.",
   "contributors": [
     "and"
