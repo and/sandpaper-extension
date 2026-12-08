@@ -96,57 +96,51 @@ function imageSize(file) {
   return null;
 }
 
-function mediaBlock(t, slot) {
+function mediaBlock(t, slot, caption) {
   const m = t.media[slot];
-  const label = slot === 'before' ? 'Before' : 'After';
+  const label = slot === 'before' ? 'The rough spot' : 'With Sandpaper';
   let inner;
   if (!m) inner = `<div class="empty label">No capture yet</div>`;
   else if (m.kind === 'video') inner = `<video src="${esc(m.out)}" controls muted loop playsinline></video>`;
   else {
     const size = imageSize(m.src);
-    inner = `<img src="${esc(m.out)}" alt="${label}: ${esc(t.title)}"${size ? ` width="${size.w}" height="${size.h}"` : ''} loading="lazy">`;
+    inner = `<img src="${esc(m.out)}" alt="${slot === 'before' ? 'Before' : 'After'}: ${esc(t.title)}"${size ? ` width="${size.w}" height="${size.h}"` : ''} loading="lazy">`;
   }
-  return `<figure class="${slot}"><figcaption class="label">${label}</figcaption>${inner}</figure>`;
+  return `<figure class="${slot}"><div class="label">${label}</div><div class="shot">${inner}</div><figcaption>${esc(caption)}</figcaption></figure>`;
 }
 
 function checked(t) {
   const c = t.last_checked;
   if (!c) return '';
   const when = new Date(c.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  return ` · checked <time datetime="${esc(c.date)}">${esc(when)}</time> ${esc(HOW[c.how])}`;
+  return `<span class="checked">Last checked <time datetime="${esc(c.date)}">${esc(when)}</time>, ${esc(HOW[c.how])}</span>`;
 }
 
 function card(t) {
   const s = STATUS[t.status] || STATUS.unverified;
   const people = (t.contributors || [])
-    .map((u) => `<a href="https://github.com/${esc(u)}"><img src="https://github.com/${esc(u)}.png?size=36" alt="" width="18" height="18" loading="lazy">by @${esc(u)}</a>`)
+    .map((u) => `<a class="person" href="https://github.com/${esc(u)}"><img src="https://github.com/${esc(u)}.png?size=64" alt="" width="32" height="32" loading="lazy">${esc(u)}</a>`)
     .join('');
-  const demo = t.demo_url ? ` <a href="${esc(t.demo_url)}">Open the demo page</a>${t.needs_login ? ' (needs a sign-in with access)' : ''}.` : '';
+  const demo = t.demo_url ? ` · <a href="${esc(t.demo_url)}">Demo page</a>${t.needs_login ? ' (needs a sign-in with access)' : ''}` : '';
   const steps = Array.isArray(t.how_to_check) && t.how_to_check.length
     ? `<details class="check"><summary>How to check it yourself</summary><ol>${t.how_to_check.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details>`
     : '';
-  // Tall captures sit side by side; wide strips stack.
-  const sizes = ['before', 'after'].map((slot) => t.media[slot] && t.media[slot].kind === 'image' && imageSize(t.media[slot].src)).filter(Boolean);
-  const side = sizes.length > 0 && sizes.every((x) => x.w / x.h < 2.6);
   return `<article class="tweak" id="${esc(t.site)}-${esc(t.id)}">
-  <div class="words">
-    <p class="id label">${esc(t.site)}/${esc(t.id)}</p>
+  <header class="tweak-head">
     <h3>${esc(t.title)}</h3>
-    <p><strong>Rough:</strong> ${esc(t.problem)}</p>
-    <p><strong>Smooth:</strong> ${esc(t.fix)}</p>
-    ${t.page ? `<p class="where">Where: ${esc(t.page)}.${demo}</p>` : ''}
-    ${t.stores ? `<p class="stores">Remembers on your device: ${esc(t.stores)}</p>` : ''}
-    ${steps}
-    <div class="chips">
-      <span class="status ${esc(t.status)}" title="${esc(s.note)}">${esc(s.label)}${checked(t)}</span>
-      ${people}
-      <a href="${REPO}/tree/main/${esc(t.where)}">Source</a>
-    </div>
+    <span class="stamp"><span class="status ${esc(t.status)}" title="${esc(s.note)}">${esc(s.label)}</span>${checked(t)}</span>
+    ${t.page ? `<p class="where">Where: ${esc(t.page)}${demo}</p>` : ''}
+  </header>
+  <div class="pair">
+    ${mediaBlock(t, 'before', t.problem)}
+    ${mediaBlock(t, 'after', t.fix)}
   </div>
-  <div class="shots${side ? ' side' : ''}">
-    ${mediaBlock(t, 'before')}
-    ${mediaBlock(t, 'after')}
-  </div>
+  ${steps}
+  <footer class="meta">
+    <span class="by">Contributed by ${people}</span>
+    ${t.stores ? `<span class="stores">Remembers on your device: ${esc(t.stores)}</span>` : ''}
+    <a class="source" href="${REPO}/tree/main/${esc(t.where)}">View source</a>
+  </footer>
 </article>`;
 }
 
