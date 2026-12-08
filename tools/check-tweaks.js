@@ -130,6 +130,14 @@ for (const site of fs.readdirSync(tweaksDir).sort()) {
           else if (!fs.existsSync(path.join(dir, m))) add(errors, `${where}/tweak.json`, `media.${slot} points at ${m}, which does not exist`);
           else if (fs.statSync(path.join(dir, m)).size > 3 * 1024 * 1024) add(errors, `${where}/${m}`, 'is larger than 3 MB. Crop it or shorten the clip.');
         }
+        const steps = t.how_to_check;
+        if (!Array.isArray(steps) || steps.length < 2 || !steps.every((s) => typeof s === 'string' && s.trim())) {
+          add(errors, `${where}/tweak.json`, 'has no "how_to_check". List the steps to see the tweak work on the demo page, ending with what should happen, so it can be tested by hand and by the daily check.');
+        }
+        const liveTest = `tests/live/${site}-${id}.spec.js`;
+        if (!fs.existsSync(path.join(ROOT, liveTest))) {
+          add(warnings, `${where}/tweak.json`, `the daily check does not cover this tweak yet: there is no ${liveTest}. Add one if you can (see tests/live/README.md); otherwise a maintainer writes it from your how_to_check steps.`);
+        }
         if (!('demo_url' in t)) add(errors, `${where}/tweak.json`, 'has no "demo_url". Give a public page where the rough spot can be seen, or null with an explanation in the pull request.');
         else if (t.demo_url === null) add(warnings, `${where}/tweak.json`, 'demo_url is null, so the automated check cannot test this tweak. Explain why in the pull request.');
         if (t.status === 'unverified') add(warnings, `${where}/tweak.json`, 'status is "unverified". Try the tweak on the live site and set status to "working" with a last_checked date.');
