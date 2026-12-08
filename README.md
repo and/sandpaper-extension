@@ -26,6 +26,29 @@ Noticed something on a site that is confusing or slower than it should be? Open 
 2. Wrap the script in an IIFE and give its CSS classes a prefix of their own (`conflict-hover` uses `chp-`).
 3. Add a block for it to `content_scripts` in `manifest.json`, with the narrowest `matches` that works.
 4. Add a row to the site's table above (or a new site section).
-5. Open a pull request that says what the tweak changes and how to try it.
+5. Add a `tweak.json` next to the script so the tweak appears in the gallery (see below).
+6. Open a pull request that says what the tweak changes and how to try it.
 
 To turn a tweak off, remove its block from `manifest.json` and reload the extension.
+
+## Gallery
+
+Every tweak is shown on the gallery site with the rough spot, the fix, and its contributors. The site is built from each tweak's `tweak.json` by `node site/build.js` and published to GitHub Pages when `main` changes.
+
+A `tweak.json` looks like this:
+
+```json
+{
+  "title": "Short name of the fix",
+  "problem": "What is confusing or slow on the site today.",
+  "fix": "What the tweak changes.",
+  "page": "Where on the site it applies",
+  "contributors": ["your-github-username"],
+  "status": "unverified",
+  "media": { "before": "media/before.png", "after": "media/after.gif" }
+}
+```
+
+- `media` paths are relative to the tweak's folder. Use a PNG, JPG, GIF or WebP image, or an MP4 or WebM clip. Leave a slot as `null` until you have a capture.
+- Capture from a public demo page, not from private work, since the gallery is public.
+- `status` is one of `unverified`, `working`, `broken` or `built-in` (the site fixed it itself).
