@@ -124,6 +124,8 @@ function page(tweaks) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sandpaper: small fixes for rough spots on the web</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icon128.png">
 <style>
 :root{--ink:#1c1b1a;--soft:#5f5b57;--line:#e4dfda;--bg:#faf8f6;--card:#fff;--brick:#c5542b;--brick-ink:#9c3f1e}
 @media (prefers-color-scheme:dark){:root{--ink:#f1ece8;--soft:#aba39c;--line:#37322e;--bg:#181614;--card:#211e1b;--brick:#e0734a;--brick-ink:#f0906c}}
@@ -191,7 +193,9 @@ if (errors.length) {
 }
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });
-fs.copyFileSync(path.join(ROOT, 'icons', 'icon.svg'), path.join(DIST, 'icon.svg'));
+for (const f of ['icon.svg', 'icon32.png', 'icon128.png']) {
+  fs.copyFileSync(path.join(ROOT, 'icons', f), path.join(DIST, f));
+}
 for (const t of tweaks) {
   for (const m of Object.values(t.media)) {
     fs.mkdirSync(path.dirname(path.join(DIST, m.out)), { recursive: true });
