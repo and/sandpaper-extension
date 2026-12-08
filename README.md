@@ -1,6 +1,8 @@
 # Sandpaper
 
-Smooths small rough spots on sites I use, shipped as one Chrome extension.
+<img src="icons/icon128.png" width="64" height="64" alt="Sandpaper icon">
+
+A community collection of small fixes that smooth the rough spots on popular websites, shipped as one Chrome extension. Each fix is a self-contained tweak, and anyone can contribute one.
 
 ## Install
 
@@ -16,11 +18,14 @@ Smooths small rough spots on sites I use, shipped as one Chrome extension.
 | --- | --- |
 | `conflict-hover` | In the web conflict editor, hovering Accept current / incoming / both tints the lines that will be kept (green) and removed (red). |
 
-## Adding a tweak
+## Contributing a tweak
+
+Noticed something on a site that is confusing or slower than it should be? Open an issue describing it, or send a pull request with a tweak that fixes it.
 
 1. Create `tweaks/<site>/<what-it-does>/` with a `content.js` and, if needed, a `styles.css`.
 2. Wrap the script in an IIFE and give its CSS classes a prefix of their own (`conflict-hover` uses `chp-`).
 3. Add a block for it to `content_scripts` in `manifest.json`, with the narrowest `matches` that works.
 4. Add a row to the site's table above (or a new site section).
+5. Open a pull request that says what the tweak changes and how to try it.
 
 To turn a tweak off, remove its block from `manifest.json` and reload the extension.
