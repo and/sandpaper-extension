@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Hand-written stand-in for IRCTC's pinned header. NOT captured from IRCTC.
+     It copies the header's element structure and sizes, and a long page to scroll. -->
+<html lang="en"><head><meta charset="utf-8"><title>Mock IRCTC header</title>
+<style>
+body{margin:0;font:14px sans-serif}
+.header-fix{position:fixed;top:0;left:0;right:0;height:108px;background:#fff;z-index:10}
+.h_container{position:relative}
+.h_logo_left_div,.h_logo_right_div{position:absolute;top:3px}
+.h_logo_left_div{left:30px}.h_logo_right_div{right:30px}
+img.h_logo{width:100px;height:100px;background:#ccd}
+.h_main_div{padding-top:20px;text-align:center}
+.h_head1{height:22px}
+.h_head2{position:relative;margin-top:8px;height:37px}
+.h_clear_bottom{height:20px}
+main{padding-top:120px;height:3000px}
+</style></head>
+<body>
+<div class="header-fix"><app-header><div class="h_container">
+  <div class="h_logo_left_div"><img class="h_logo" alt=""></div>
+  <div class="h_main_div">
+    <div class="h_head1"><span>09-Dec-2026</span> <a>A</a> <a><strong>हिंदी</strong></a></div>
+    <div class="h_head2"><nav>TRAINS MEALS E-WALLET ALERTS</nav></div>
+  </div>
+  <div class="h_logo_right_div"><img class="h_logo" alt=""></div>
+  <div class="h_clear_bottom"></div>
+</div></app-header></div>
+<main>BOOK TICKET</main>
+</body></html>

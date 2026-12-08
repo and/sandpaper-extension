@@ -1,0 +1,38 @@
+/* Applied only while the page is scrolled (content.js adds the class to <html>). */
+html.spch-compact .header-fix {
+  height: auto !important;
+  min-height: 0 !important;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* Top row: welcome text, date, text size and language. Back when you scroll up. */
+html.spch-compact app-header .h_head1 {
+  display: none !important;
+}
+
+html.spch-compact app-header .h_main_div {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+/* The menu row is all that stays. */
+html.spch-compact app-header .h_head2 {
+  top: 0 !important;
+  margin: 6px 0 !important;
+  padding-top: 0 !important;
+}
+
+html.spch-compact app-header .h_clear_bottom {
+  display: none !important;
+}
+
+html.spch-compact app-header .h_logo_left_div,
+html.spch-compact app-header .h_logo_right_div {
+  top: 3px !important;
+}
+
+html.spch-compact app-header .h_logo_left_div img.h_logo,
+html.spch-compact app-header .h_logo_right_div img.h_logo {
+  height: 44px !important;
+  width: auto !important;
+}
