@@ -29,7 +29,7 @@ Every tweak lives in its own folder, `tweaks/<site>/<what-it-does>/`, with:
 | `media/before.*` | An image or clip of the rough spot. |
 | `media/after.*` | An image, GIF or clip of the fix in action. |
 
-You also add one block for the tweak to `content_scripts` in `manifest.json`, with the narrowest `matches` that works, and one row to the tweak table in the README.
+You also add one block for the tweak to `content_scripts` in `manifest.json`, with the narrowest `matches` that works, and one row to the tweak table in the README (site, tweak folder name in backticks, what it does).
 
 ### A demo page we can test against
 
@@ -80,10 +80,54 @@ Tweaks run inside people's signed-in pages, so every contribution is reviewed by
 ### Checking your work
 
 ```
-node site/build.js    # validates every tweak.json and builds the gallery into site/dist
+node tools/check-tweaks.js   # checks every tweak against the rules on this page
+node site/build.js           # validates every tweak.json and builds the gallery into site/dist
 ```
 
-Load the repository folder as an unpacked extension (see the README), try the tweak on the demo page, then open a pull request. The pull request template lists what reviewers look for.
+Load the repository folder as an unpacked extension (see "Working on the extension" below) and try the tweak on the demo page.
+
+When you open a pull request, the same checks run automatically as the **Tweak check**. If it fails, open the check on the pull request to see a list of what to fix; it re-runs every time you push. A passing check does not merge the pull request: a maintainer still reads every tweak, because tweaks run inside people's signed-in pages.
+
+### A prompt to run before you open a pull request
+
+If you use an AI coding assistant, open it in your copy of the repository and paste this. Replace the folder on the first line with your tweak's.
+
+```text
+I am about to open a pull request that adds or changes the Sandpaper tweak in
+tweaks/<site>/<tweak-name>/. Check it against this repository's rules and fix
+what you can. Do not touch any other tweak.
+
+1. Read CONTRIBUTING.md and README.md first, then the tweak's folder and manifest.json.
+2. Run `node tools/check-tweaks.js` and `node site/build.js`. Fix every error they
+   report, and run them again until both pass.
+3. Read the tweak's script and styles line by line. Confirm it makes no network
+   requests, collects or stores no data, loads no remote code, changes only what
+   it says it changes, and does nothing when the page is not what it expects.
+   Tell me about anything doubtful instead of quietly rewriting it.
+4. Check the manifest.json block for the tweak: it must list the tweak's files and
+   use the narrowest "matches" pattern that works. No new permissions.
+5. Check tweak.json: title, problem and fix are clear to someone who has never
+   seen the site; contributors has my GitHub username; status and last_checked
+   are honest. If demo_url is missing, ask me for a public page that shows the
+   rough spot. Never invent an address.
+6. Check that media/before.* and media/after.* exist and that tweak.json points
+   at them. You cannot judge what the captures show, so ask me to confirm that
+   they come from the demo page and contain nothing private.
+7. Check the README's tweak table has a row for the tweak.
+8. Draft the pull request description using .github/pull_request_template.md:
+   what it changes, how to try it, and the checklist with each item ticked only
+   if it is true.
+
+Finish with a short list of what you changed, and a separate list of anything
+that still needs me.
+```
+
+## Working on the extension
+
+- **Run from source:** clone this repository and load its folder with "Load unpacked" in `chrome://extensions`. After changing a file, click the reload icon on the extension card and refresh the page.
+- **Turn a tweak off:** remove its block from `manifest.json` and reload the extension.
+- **Gallery:** the [gallery site](https://and.github.io/sandpaper-extension/) is built from each tweak's `tweak.json` by `node site/build.js` and published to GitHub Pages when `main` changes.
+- **Releases (maintainers):** raise the version in `manifest.json`, then open the Actions tab, choose **Release** and click **Run workflow**. It builds the extension zip and publishes it as a GitHub release. Pushing a matching tag such as `v0.1.2` does the same.
 
 ## Licence
 
