@@ -16,6 +16,7 @@ const STATUS = {
   'built-in': { label: 'Fixed by the site', note: 'The site now does this itself, so the tweak is retired.' },
   unverified: { label: 'Not yet checked', note: 'No automated check has run against the live site yet.' },
 };
+const HOW = { manual: 'by hand', automated: 'by the automated check' };
 const MEDIA_TYPES = { '.png': 'image', '.jpg': 'image', '.jpeg': 'image', '.gif': 'image', '.webp': 'image', '.mp4': 'video', '.webm': 'video' };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -42,6 +43,13 @@ function loadTweaks() {
       }
       if (!STATUS[t.status]) errors.push(`${where}/tweak.json: "status" must be one of ${Object.keys(STATUS).join(', ')}`);
       if (!SITES[site]) errors.push(`${where}: add "${site}" to site/sites.json`);
+      if (t.last_checked != null) {
+        const c = t.last_checked;
+        if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(c.date || '') || isNaN(Date.parse(c.date))) errors.push(`${where}/tweak.json: "last_checked.date" must be a date like 2026-12-08`);
+        if (!c || !HOW[c.how]) errors.push(`${where}/tweak.json: "last_checked.how" must be one of ${Object.keys(HOW).join(', ')}`);
+      } else if (t.status !== 'unverified') {
+        errors.push(`${where}/tweak.json: "last_checked" is required unless status is unverified`);
+      }
       const media = {};
       for (const slot of ['before', 'after']) {
         const rel = t.media && t.media[slot];
@@ -69,6 +77,13 @@ function mediaBlock(t, slot, caption) {
   return `<figure class="${slot}"><div class="tag">${label}</div>${inner}<figcaption>${esc(caption)}</figcaption></figure>`;
 }
 
+function checked(t) {
+  const c = t.last_checked;
+  if (!c) return '';
+  const when = new Date(c.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return `<span class="checked">Last checked <time datetime="${esc(c.date)}">${esc(when)}</time>, ${esc(HOW[c.how])}</span>`;
+}
+
 function card(t) {
   const s = STATUS[t.status] || STATUS.unverified;
   const people = (t.contributors || [])
@@ -77,7 +92,7 @@ function card(t) {
   return `<article class="card" id="${esc(t.site)}-${esc(t.id)}">
   <header>
     <h3>${esc(t.title)}</h3>
-    <span class="status ${esc(t.status)}" title="${esc(s.note)}">${esc(s.label)}</span>
+    <span class="state"><span class="status ${esc(t.status)}" title="${esc(s.note)}">${esc(s.label)}</span>${checked(t)}</span>
   </header>
   ${t.page ? `<p class="where">Where: ${esc(t.page)}</p>` : ''}
   <div class="pair">
@@ -134,6 +149,8 @@ h3{margin:0;font-size:20px}
 .status.working{color:#1a7f37;border-color:#1a7f37}
 .status.broken{color:#cf222e;border-color:#cf222e}
 .status.built-in{color:#0969da;border-color:#0969da}
+.state{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.checked{font-size:13px;color:var(--soft)}
 .where{margin:6px 0 0;color:var(--soft);font-size:14px}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin:20px 0}
 figure{margin:0;min-width:0}
