@@ -1,0 +1,39 @@
+name: Broken tweak
+description: A Sandpaper tweak has stopped working or behaves wrongly.
+title: "Broken: "
+labels: ["broken tweak"]
+body:
+  - type: input
+    id: tweak
+    attributes:
+      label: Which tweak?
+      description: Its name on the gallery, or its folder, for example github/conflict-hover.
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Page address
+      description: Where you saw the problem. Describe how to get there if it needs a sign-in.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 158
+    validations:
+      required: false
+  - type: textarea
+    id: capture
+    attributes:
+      label: Screenshot or screen recording
+      description: Drag an image or a short clip here. Remove anything private first.
+    validations:
+      required: false

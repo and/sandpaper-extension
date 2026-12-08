@@ -1,0 +1,30 @@
+name: Tweak check
+
+# Runs on every pull request and says what, if anything, must change before it can merge.
+# The result appears as a check on the pull request; open it to read the summary.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only on purpose: this runs code from forks, so it gets no write access and no secrets.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Contribution rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check every tweak against CONTRIBUTING.md
+        run: node tools/check-tweaks.js
+      - name: Build the gallery (validates every tweak.json)
+        if: always()
+        run: node site/build.js
+      - name: Build the extension package
+        if: always()
+        run: tools/package.sh
