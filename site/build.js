@@ -174,7 +174,7 @@ function page(tweaks) {
   <div class="site-head"><h2>${esc(siteName(site))}</h2><span class="count label">${count(bySite[site].length, 'tweak')}</span></div>
   ${bySite[site].map((t) => card(t)).join('\n')}
 </section>`).join('\n');
-  const covered = sites.map((site) => `<a href="#${esc(site)}"><strong>${esc(siteName(site))}</strong><span>${count(bySite[site].length, 'tweak')}</span></a>`).join('\n      ');
+  const covered = sites.map((site) => `<a href="#${esc(site)}">${esc(siteName(site))}</a>`).join(' · ');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -212,20 +212,14 @@ function page(tweaks) {
   </div>
 </header>
 <section class="hero wrap" id="top">
-  <div class="pitch">
-    <p class="eyebrow label">A community Chrome extension · v${esc(VERSION)}</p>
-    <h1>Small fixes for the rough spots on everyday websites.</h1>
-    <p class="lede">Each tweak smooths one annoyance on one site. Nothing is collected, nothing is sent anywhere, and you can switch any tweak off.</p>
-    <div class="actions">
-      <a class="btn primary" href="${REPO}/releases/latest">Get the extension</a>
-      <a class="btn" href="#report">Report a rough spot</a>
-    </div>
+  <p class="eyebrow label">A community Chrome extension · v${esc(VERSION)}</p>
+  <h1>Small fixes for the rough spots on everyday websites.</h1>
+  <p class="lede">Each tweak smooths one annoyance on one site. Nothing is collected, nothing is sent anywhere, and you can switch any tweak off.</p>
+  <div class="actions">
+    <a class="btn primary" href="${REPO}/releases/latest">Get the extension</a>
+    <a class="btn" href="#report">Report a rough spot</a>
+    <span class="covered">Covers ${covered || 'no sites yet'}</span>
   </div>
-  <aside class="covered">
-    <p class="label">Sites covered so far</p>
-      ${covered || '<p>None yet.</p>'}
-    <p>Your site missing? Tell us what annoys you and someone may smooth it.</p>
-  </aside>
 </section>
 <main id="tweaks" class="wrap">
 ${sections || '<section class="site"><p>No tweaks yet.</p></section>'}
