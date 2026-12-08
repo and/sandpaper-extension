@@ -6,6 +6,8 @@ A community collection of small fixes for rough spots on popular websites, shipp
 
 Sandpaper collects nothing. Tweaks run only in your browser and make no network requests. The only request the extension makes is from its menu, which asks GitHub for the latest version number when you open it.
 
+You choose what runs: the settings page lists every site and tweak with a switch for each. Open it from the Sandpaper menu, under "Settings".
+
 ## Install
 
 1. Download the zip from the [latest release](https://github.com/and/sandpaper-extension/releases/latest) and unzip it.

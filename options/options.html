@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandpaper settings</title>
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <header class="brand">
+    <img src="../icons/icon48.png" alt="" width="36" height="36">
+    <h1>Sand<span>paper</span></h1>
+    <span id="version" class="v mono"></span>
+  </header>
+  <svg class="strip" viewBox="0 0 900 22" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0,22 L0,2 L10,12 L20,1 L30,12 L41,2 L52,12 L64,3 L76,12 L89,4 L102,12 L116,6 L131,12 L147,8 L164,12 L183,9 L204,12 L230,11 L900,11 L900,22 Z"/></svg>
+
+  <div class="intro">
+    <h2>Choose which tweaks run</h2>
+    <p class="soft">Every tweak is on unless you switch it off. You know how you use each site, so keep what helps and turn off what gets in your way.</p>
+  </div>
+
+  <div class="tools">
+    <label class="search">
+      <span class="mono">Search sites and tweaks</span>
+      <input id="search" type="search" placeholder="Try a site name, such as IRCTC" autocomplete="off">
+    </label>
+    <p id="summary" class="mono soft" aria-live="polite"></p>
+  </div>
+
+  <div id="sites"></div>
+  <p id="empty" class="empty soft" hidden>No site or tweak matches that search.</p>
+
+  <p id="saved" class="saved mono" role="status" aria-live="polite"></p>
+  <footer class="soft">
+    <p>A change takes effect the next time a page loads. Reload any tab that is already open.</p>
+    <p>Your choices stay in this browser. <a href="https://and.github.io/sandpaper-extension/" target="_blank" rel="noopener">See every tweak with before and after pictures</a>.</p>
+  </footer>
+</main>
+<script src="../core/catalog.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

@@ -13,6 +13,7 @@ The same tests also run on every pull request against hand-written stand-in page
 | `github-conflict-hover.spec.js` | GitHub conflict hover | A signed-in test account (see setup below) |
 | `irctc-remember-language.spec.js` | IRCTC remember language | Nothing: the page is public |
 | `irctc-compact-header.spec.js` | IRCTC compact header | Nothing: the page is public |
+| `settings.spec.js` | The settings page: switching a tweak off stops it | Nothing: always runs on a stand-in page |
 
 ## Writing a test for a new tweak
 

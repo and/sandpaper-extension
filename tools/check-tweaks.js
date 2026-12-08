@@ -35,6 +35,7 @@ const FORBIDDEN_CSS = [
   [/@import\b/, 'uses @import: styles must not load anything'],
   [/url\(\s*['"]?(https?:)?\/\//, 'loads a remote resource with url(): styles must not load anything from the network'],
 ];
+const GATE = 'core/gate.js';
 const BROAD_MATCH = /^(<all_urls>|\*:\/\/\*\/\*|https?:\/\/\*\/\*|\*:\/\/\*\.?\/?\*?)$/;
 
 function scan(file, rules) {
@@ -56,7 +57,10 @@ try { manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')); } catch (e) 
   add(errors, 'manifest.json', `is not valid JSON: ${e.message}`);
   manifest = {};
 }
-for (const key of ['permissions', 'host_permissions', 'optional_permissions', 'background', 'web_accessible_resources', 'externally_connectable']) {
+// The extension itself may use "storage", to remember which tweaks the user switched off. Nothing else.
+const extra = (manifest.permissions || []).filter((p) => p !== 'storage');
+if (extra.length) add(errors, 'manifest.json', `adds the permission ${extra.map((p) => `"${p}"`).join(', ')}: tweaks are content scripts only and need no extra permissions. Ask a maintainer first if you believe one is needed.`);
+for (const key of ['host_permissions', 'optional_permissions', 'background', 'web_accessible_resources', 'externally_connectable']) {
   const v = manifest[key];
   if (v && (!Array.isArray(v) || v.length)) add(errors, 'manifest.json', `adds "${key}": tweaks are content scripts only and need no extra permissions. Ask a maintainer first if you believe one is needed.`);
 }
@@ -66,8 +70,9 @@ blocks.forEach((b, i) => {
   for (const f of [...(b.js || []), ...(b.css || [])]) {
     claimed.set(f, b);
     if (!fs.existsSync(path.join(ROOT, f))) add(errors, 'manifest.json', `content_scripts[${i}] points at ${f}, which does not exist`);
-    if (!/^tweaks\/[^/]+\/[^/]+\//.test(f)) add(errors, 'manifest.json', `content_scripts[${i}] loads ${f}: scripts and styles must live in tweaks/<site>/<tweak>/`);
+    if (f !== GATE && !/^tweaks\/[^/]+\/[^/]+\//.test(f)) add(errors, 'manifest.json', `content_scripts[${i}] loads ${f}: scripts and styles must live in tweaks/<site>/<tweak>/`);
   }
+  if ((b.js || [])[0] !== GATE) add(errors, 'manifest.json', `content_scripts[${i}] must list "${GATE}" first in "js", so the tweak can be switched off on the settings page`);
   for (const m of b.matches || []) {
     if (BROAD_MATCH.test(m)) add(errors, 'manifest.json', `content_scripts[${i}] matches "${m}": match only the site the tweak is for`);
   }
@@ -109,11 +114,23 @@ for (const site of fs.readdirSync(tweaksDir).sort()) {
         }
       }
       const body = fs.readFileSync(full, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').trim();
-      if (!/^\(\s*(async\s*)?(function\b|\(\s*\)\s*=>)/.test(body)) add(errors, `${where}/${f}`, 'is not wrapped in an IIFE, for example (() => { ... })();', 1);
+      const wrapper = /^sandpaper\.run\(\s*['"]([^'"]+)['"]\s*,\s*(?:async\s*)?\(\s*\)\s*=>\s*\{[\s\S]*\}\s*\)\s*;?$/.exec(body);
+      if (!wrapper) add(errors, `${where}/${f}`, `must be wrapped in sandpaper.run('${site}/${id}', () => { ... }); so it runs only when the tweak is switched on`, 1);
+      else if (wrapper[1] !== `${site}/${id}`) add(errors, `${where}/${f}`, `calls sandpaper.run with '${wrapper[1]}', but its folder is '${site}/${id}'. They must match.`, 1);
       if (!claimed.has(`${where}/${f}`)) add(errors, `${where}/${f}`, 'is not listed in manifest.json, so Chrome will never load it. Add a content_scripts block for the tweak.');
     }
     for (const f of styles) {
       scan(path.join(dir, f), FORBIDDEN_CSS);
+      // Styles load even when a tweak is switched off, so every rule must hang off a class the script adds.
+      const css = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      for (const rule of css.matchAll(/([^{}]+)\{[^{}]*\}/g)) {
+        for (const selector of rule[1].split(',')) {
+          const sel = selector.trim();
+          if (sel && !sel.startsWith('@') && !/\.[A-Za-z_-]/.test(sel)) {
+            add(errors, `${where}/${f}`, `the rule "${sel}" has no class in it, so it would apply even when the tweak is switched off. Start every rule from a class your script adds.`);
+          }
+        }
+      }
       if (!claimed.has(`${where}/${f}`)) add(errors, `${where}/${f}`, 'is not listed in manifest.json, so Chrome will never load it.');
     }
 

@@ -1,0 +1,29 @@
+@import url("../assets/ui.css");
+body { font-size: 16px; }
+main { max-width: 820px; margin: 0 auto; padding: 44px 24px 64px; }
+.brand h1 { font-size: 40px; }
+.strip { height: 22px; margin: 18px 0 34px; }
+.intro h2 { margin: 0 0 8px; font: 700 30px/1.1 var(--display); letter-spacing: -.02em; }
+.intro p { max-width: 36em; }
+.tools { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; margin: 30px 0 8px; }
+.search { display: flex; flex-direction: column; gap: 6px; flex: 1 1 320px; max-width: 460px; color: var(--soft); }
+.search input { width: 100%; padding: 11px 12px; border: 1.5px solid var(--ink); background: var(--card); color: var(--ink); font: 16px/1.2 var(--body); border-radius: 0; }
+.search input::placeholder { color: var(--soft); }
+#summary { padding-bottom: 12px; }
+.site { margin-top: 30px; }
+.site-head { display: flex; align-items: baseline; gap: 14px; padding-bottom: 10px; border-bottom: 1.5px solid var(--ink); }
+.site-head h3 { margin: 0; font: 700 26px/1 var(--display); letter-spacing: -.02em; }
+.site-head .count { color: var(--soft); }
+.site-head .all { margin-left: auto; padding: 0; border: 0; background: none; color: var(--brick-deep); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.tweak { display: flex; align-items: flex-start; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.tweak .text { flex: 1; min-width: 0; }
+.tweak strong { display: block; font: 600 18px/1.25 var(--body); }
+.tweak p { margin-top: 4px; color: var(--soft); font-size: 15px; }
+.tweak .stores { margin-top: 6px; font-size: 13.5px; }
+.tweak.off strong { color: var(--soft); }
+.tweak .state { flex: none; width: 28px; padding-top: 5px; text-align: right; color: var(--soft); }
+.tweak .switch { margin-top: 1px; }
+.empty { margin: 40px 0; }
+.saved { min-height: 18px; margin: 26px 0 0; color: var(--brick-deep); }
+footer { margin-top: 6px; padding-top: 18px; border-top: 1.5px solid var(--ink); font-size: 14.5px; }
+footer p + p { margin-top: 6px; }
