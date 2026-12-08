@@ -44,7 +44,8 @@ A `tweak.json` looks like this:
   "fix": "What the tweak changes.",
   "page": "Where on the site it applies",
   "contributors": ["your-github-username"],
-  "status": "unverified",
+  "status": "working",
+  "last_checked": { "date": "2026-12-08", "how": "manual" },
   "media": { "before": "media/before.png", "after": "media/after.gif" }
 }
 ```
@@ -52,3 +53,4 @@ A `tweak.json` looks like this:
 - `media` paths are relative to the tweak's folder. Use a PNG, JPG, GIF or WebP image, or an MP4 or WebM clip. Leave a slot as `null` until you have a capture.
 - Capture from a public demo page, not from private work, since the gallery is public.
 - `status` is one of `unverified`, `working`, `broken` or `built-in` (the site fixed it itself).
+- `last_checked` records when the tweak was last confirmed on the live site and `how`: `manual` (someone tried it) or `automated` (the live check). It is required for every status except `unverified`, where it is left out.

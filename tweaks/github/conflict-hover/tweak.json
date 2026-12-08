@@ -7,6 +7,10 @@
     "and"
   ],
   "status": "working",
+  "last_checked": {
+    "date": "2026-12-08",
+    "how": "manual"
+  },
   "media": {
     "before": "media/before.png",
     "after": "media/after.gif"
