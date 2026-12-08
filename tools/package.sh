@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 version=$(node -p "require('./manifest.json').version")
 out="tools/dist/sandpaper-$version"
 rm -rf tools/dist && mkdir -p "$out"
-cp manifest.json "$out/"
+cp manifest.json LICENSE "$out/"
 mkdir -p "$out/icons" && cp icons/*.png "$out/icons/"
 # Scripts and styles only: gallery files (tweak.json, media) stay out of the package.
 find tweaks -type f \( -name '*.js' -o -name '*.css' \) -print0 | while IFS= read -r -d '' f; do

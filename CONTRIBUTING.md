@@ -84,3 +84,7 @@ node site/build.js    # validates every tweak.json and builds the gallery into s
 ```
 
 Load the repository folder as an unpacked extension (see the README), try the tweak on the demo page, then open a pull request. The pull request template lists what reviewers look for.
+
+## Licence
+
+Sandpaper is released under the [MIT licence](LICENSE). By contributing, you agree that your contribution is released under the same licence.
