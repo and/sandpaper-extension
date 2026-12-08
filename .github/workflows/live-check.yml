@@ -1,0 +1,87 @@
+name: Live check
+
+on:
+  schedule:
+    - cron: '17 3 * * *' # every day at 03:17 UTC
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  harness:
+    name: Harness self-test (stand-in page)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:harness
+
+  live:
+    name: Real GitHub pages
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      CONFLICT_URL: ${{ vars.CONFLICT_URL }}
+      GH_STORAGE_STATE: ${{ secrets.GH_STORAGE_STATE }}
+    steps:
+      - id: config
+        name: Check that the live check is configured
+        run: |
+          if [ -z "$CONFLICT_URL" ] || [ -z "$GH_STORAGE_STATE" ]; then
+            echo "::warning::Live check skipped: set the CONFLICT_URL variable and the GH_STORAGE_STATE secret (see tests/live/README.md)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.config.outputs.ready == 'true'
+        run: npm ci
+      - if: steps.config.outputs.ready == 'true'
+        run: npx playwright install --with-deps chromium
+      - id: test
+        if: steps.config.outputs.ready == 'true'
+        run: npm run test:live
+      - name: Keep the editor markup and screenshot
+        if: always() && steps.config.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-check-results
+          path: |
+            test-results/conflict-editor.html
+            test-results/conflict-editor.png
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Open or update an issue
+        if: failure() && steps.test.conclusion == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create live-check --color B4512F --description "A tweak failed against the real site" --force
+          body="The scheduled live check failed: $RUN_URL
+
+          The run's log says which check failed, and its \`live-check-results\` artifact has the editor's current markup and a screenshot.
+
+          - \"the page is still a conflict editor\" failing usually means the saved login expired or the test pull request is no longer conflicted.
+          - A hover check failing means GitHub changed the editor's markup and the tweak needs updating.
+          - \"GitHub has not built this in\" failing means GitHub may now highlight on hover itself, and the tweak can be retired."
+          existing=$(gh issue list --label live-check --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --title "Live check failed: github/conflict-hover" --label live-check --body "$body"
+          fi

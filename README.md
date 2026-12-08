@@ -26,4 +26,9 @@ Sandpaper collects nothing. Tweaks run only in your browser and make no network 
 
 ## Licence
 
+To turn a tweak off, remove its block from `manifest.json` and reload the extension.
+
+## Tests
+
+A scheduled live check opens real pages with the extension loaded and raises an issue when a tweak stops working, for example because a site changed its markup. Setup and details are in [`tests/live/README.md`](tests/live/README.md).
 [MIT](LICENSE)
