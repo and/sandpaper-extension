@@ -1,13 +1,16 @@
 name: Release
 
 # Publishes a GitHub release with the installable extension zip attached.
-# Two ways to start it:
-#   - Actions tab > Release > Run workflow (releases the version in manifest.json), or
-#   - push a tag like v0.1.2 that matches the version in manifest.json.
+# It runs by itself when manifest.json changes on main: if the version there has no
+# release yet, it publishes one. So releasing is "merge a version bump".
+# It can also be started by hand (Actions tab > Release > Run workflow) or by pushing
+# a tag like v0.1.2 that matches the version in manifest.json.
 on:
   workflow_dispatch:
   push:
     tags: ['v*']
+    branches: [main]
+    paths: ['manifest.json']
 
 permissions:
   contents: write
@@ -32,14 +35,21 @@ jobs:
             exit 1
           fi
           if gh release view "$tag" >/dev/null 2>&1; then
+            if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_TYPE" = "branch" ]; then
+              echo "::notice::Release $tag already exists, so there is nothing to publish."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "::error::Release $tag already exists. Raise the version in manifest.json first."
             exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Build the extension zip
+        if: steps.tag.outputs.skip != 'true'
         id: pkg
         run: echo "zip=$(tools/package.sh)" >> "$GITHUB_OUTPUT"
       - name: Publish the release
+        if: steps.tag.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.tag }}

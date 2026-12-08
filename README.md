@@ -4,7 +4,7 @@
 
 A community collection of small fixes for rough spots on popular websites, shipped as one Chrome extension. See every tweak, with before and after captures, in the [gallery](https://and.github.io/sandpaper-extension/).
 
-Sandpaper collects nothing. Tweaks run only in your browser and make no network requests.
+Sandpaper collects nothing. Tweaks run only in your browser and make no network requests. The only request the extension makes is from its menu, which asks GitHub for the latest version number when you open it.
 
 ## Install
 
