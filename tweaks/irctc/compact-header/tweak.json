@@ -1,0 +1,25 @@
+{
+  "title": "Slim header while scrolling",
+  "problem": "IRCTC's header stays pinned to the top of every page and takes about 108 pixels, roughly 15% of a laptop screen, even when you are reading train results further down.",
+  "fix": "Once you scroll, the header shrinks to a single slim row with the menu and small logos, less than half its height. Scroll back to the top and the full header returns.",
+  "page": "Every page of the booking site (irctc.co.in/nget/...)",
+  "demo_url": "https://www.irctc.co.in/nget/train-search",
+  "needs_login": false,
+  "how_to_check": [
+    "Open the demo page. The header shows two rows and two large logos.",
+    "Scroll down. The header shrinks to one row with the menu and small logos.",
+    "Scroll back to the top. The full header returns, with the date and language links."
+  ],
+  "contributors": [
+    "and"
+  ],
+  "status": "working",
+  "last_checked": {
+    "date": "2026-12-09",
+    "how": "manual"
+  },
+  "media": {
+    "before": "media/before.png",
+    "after": "media/after.png"
+  }
+}

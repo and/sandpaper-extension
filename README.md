@@ -18,6 +18,7 @@ Sandpaper collects nothing. Tweaks run only in your browser and make no network 
 | --- | --- | --- |
 | GitHub | `conflict-hover` | In the web conflict editor, hovering an Accept link shows which lines will be kept and which removed. |
 | IRCTC | `remember-language` | Remembers your Hindi or English choice so the language pop-up stops coming back. |
+| IRCTC | `compact-header` | Shrinks the tall pinned header to one slim row while you scroll. |
 
 ## Get involved
 
