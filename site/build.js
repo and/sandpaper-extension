@@ -74,51 +74,78 @@ function loadTweaks() {
 }
 
 const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version;
-const pad = (n) => String(n).padStart(2, '0');
 const siteName = (site) => (SITES[site] || { name: site }).name;
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-function mediaBlock(t, slot, caption) {
+// Width and height of a PNG, GIF or JPEG, read from the file's first bytes. Null for anything else.
+function imageSize(file) {
+  try {
+    const b = fs.readFileSync(file);
+    if (b.toString('latin1', 1, 4) === 'PNG') return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+    if (b.toString('latin1', 0, 3) === 'GIF') return { w: b.readUInt16LE(6), h: b.readUInt16LE(8) };
+    if (b[0] === 0xff && b[1] === 0xd8) {
+      let i = 2;
+      while (i + 9 < b.length) {
+        if (b[i] !== 0xff) return null;
+        const marker = b[i + 1];
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+    }
+  } catch (e) { /* fall through */ }
+  return null;
+}
+
+function mediaBlock(t, slot) {
   const m = t.media[slot];
-  const label = slot === 'before' ? 'Rough' : 'Smooth';
+  const label = slot === 'before' ? 'Before' : 'After';
   let inner;
-  if (!m) inner = `<div class="empty mono">No capture yet</div>`;
+  if (!m) inner = `<div class="empty label">No capture yet</div>`;
   else if (m.kind === 'video') inner = `<video src="${esc(m.out)}" controls muted loop playsinline></video>`;
-  else inner = `<img src="${esc(m.out)}" alt="${slot === 'before' ? 'Before' : 'After'}: ${esc(t.title)}" loading="lazy">`;
-  return `<figure class="${slot}"><div class="tag mono">${label}</div><div class="shot">${inner}</div><figcaption>${esc(caption)}</figcaption></figure>`;
+  else {
+    const size = imageSize(m.src);
+    inner = `<img src="${esc(m.out)}" alt="${label}: ${esc(t.title)}"${size ? ` width="${size.w}" height="${size.h}"` : ''} loading="lazy">`;
+  }
+  return `<figure class="${slot}"><figcaption class="label">${label}</figcaption>${inner}</figure>`;
 }
 
 function checked(t) {
   const c = t.last_checked;
   if (!c) return '';
   const when = new Date(c.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-  return `<span class="checked">Checked <time datetime="${esc(c.date)}">${esc(when)}</time><br>${esc(HOW[c.how])}</span>`;
+  return ` · checked <time datetime="${esc(c.date)}">${esc(when)}</time> ${esc(HOW[c.how])}`;
 }
 
-function card(t, number) {
+function card(t) {
   const s = STATUS[t.status] || STATUS.unverified;
   const people = (t.contributors || [])
-    .map((u) => `<a class="person" href="https://github.com/${esc(u)}"><img src="https://github.com/${esc(u)}.png?size=48" alt="" width="24" height="24" loading="lazy">${esc(u)}</a>`)
+    .map((u) => `<a href="https://github.com/${esc(u)}"><img src="https://github.com/${esc(u)}.png?size=36" alt="" width="18" height="18" loading="lazy">by @${esc(u)}</a>`)
     .join('');
-  const demo = t.demo_url ? ` · <a href="${esc(t.demo_url)}">Demo page</a>${t.needs_login ? ' (needs a sign-in with access)' : ''}` : '';
+  const demo = t.demo_url ? ` <a href="${esc(t.demo_url)}">Open the demo page</a>${t.needs_login ? ' (needs a sign-in with access)' : ''}.` : '';
   const steps = Array.isArray(t.how_to_check) && t.how_to_check.length
-    ? `<details class="check"><summary class="mono">How to check it yourself</summary><ol>${t.how_to_check.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details>`
+    ? `<details class="check"><summary>How to check it yourself</summary><ol>${t.how_to_check.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details>`
     : '';
-  return `<article class="tweak rise" style="--i:${number + 3}" id="${esc(t.site)}-${esc(t.id)}">
-  <header class="tweak-head">
-    <span class="no mono">No. ${pad(number)}</span>
+  // Tall captures sit side by side; wide strips stack.
+  const sizes = ['before', 'after'].map((slot) => t.media[slot] && t.media[slot].kind === 'image' && imageSize(t.media[slot].src)).filter(Boolean);
+  const side = sizes.length > 0 && sizes.every((x) => x.w / x.h < 2.6);
+  return `<article class="tweak" id="${esc(t.site)}-${esc(t.id)}">
+  <div class="words">
+    <p class="id label">${esc(t.site)}/${esc(t.id)}</p>
     <h3>${esc(t.title)}</h3>
-    <span class="stamp"><span class="status ${esc(t.status)}" title="${esc(s.note)}">${esc(s.label)}</span>${checked(t)}</span>
-    ${t.page ? `<p class="where">${esc(t.page)}${demo}</p>` : ''}
-  </header>
-  <div class="pair">
-    ${mediaBlock(t, 'before', t.problem)}
-    ${mediaBlock(t, 'after', t.fix)}
+    <p><strong>Rough:</strong> ${esc(t.problem)}</p>
+    <p><strong>Smooth:</strong> ${esc(t.fix)}</p>
+    ${t.page ? `<p class="where">Where: ${esc(t.page)}.${demo}</p>` : ''}
+    ${t.stores ? `<p class="stores">Remembers on your device: ${esc(t.stores)}</p>` : ''}
+    ${steps}
+    <div class="chips">
+      <span class="status ${esc(t.status)}" title="${esc(s.note)}">${esc(s.label)}${checked(t)}</span>
+      ${people}
+      <a href="${REPO}/tree/main/${esc(t.where)}">Source</a>
+    </div>
   </div>
-  ${steps}
-  <div class="meta">
-    <span class="by">By ${people}</span>
-    ${t.stores ? `<span>Remembers on your device: ${esc(t.stores)}</span>` : ''}
-    <span class="right mono"><a href="${REPO}/tree/main/${esc(t.where)}">Source</a></span>
+  <div class="shots${side ? ' side' : ''}">
+    ${mediaBlock(t, 'before')}
+    ${mediaBlock(t, 'after')}
   </div>
 </article>`;
 }
@@ -134,10 +161,10 @@ function contributorsSection(tweaks) {
   const sorted = [...people.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   const cards = sorted.map(([user, list]) => `<a class="contributor" href="https://github.com/${esc(user)}">
       <img src="https://github.com/${esc(user)}.png?size=104" alt="" width="52" height="52" loading="lazy">
-      <span><strong>${esc(user)}</strong><small>${list.length} ${list.length === 1 ? 'tweak' : 'tweaks'} · ${esc([...new Set(list.map((t) => siteName(t.site)))].join(', '))}</small></span>
+      <span><strong>${esc(user)}</strong><small>${count(list.length, 'tweak')} · ${esc([...new Set(list.map((t) => siteName(t.site)))].join(', '))}</small></span>
     </a>`).join('\n    ');
-  return `<section class="site" id="contributors">
-    <div class="site-head"><h2>Contributors</h2><span class="count mono">${sorted.length} ${sorted.length === 1 ? 'person' : 'people'}</span></div>
+  return `<section class="site wrap people-wrap" id="contributors">
+    <div class="site-head"><h2>Contributors</h2><span class="count label">${count(sorted.length, 'person').replace('persons', 'people')}</span></div>
     <div class="people">
     ${cards}
     </div>
@@ -145,35 +172,15 @@ function contributorsSection(tweaks) {
   </section>`;
 }
 
-// The grit strip under the title: teeth on the left that wear down to a flat edge.
-function strip() {
-  const W = 1200, H = 74, base = 30, points = [`0,${H}`];
-  let x = 0, up = true;
-  while (x < W * 0.62) {
-    const wear = 1 - x / (W * 0.62);
-    const amp = 26 * wear * wear;
-    points.push(`${x.toFixed(1)},${(base + (up ? -amp : amp * 0.35)).toFixed(1)}`);
-    x += 9 + 13 * wear;
-    up = !up;
-  }
-  points.push(`${(W * 0.62).toFixed(1)},${base}`, `${W},${base}`, `${W},${H}`);
-  return `<svg class="strip" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M${points.join(' L')} Z"/></svg>`;
-}
-
 function page(tweaks) {
   const bySite = {};
   for (const t of tweaks) (bySite[t.site] = bySite[t.site] || []).push(t);
   const sites = Object.keys(bySite).sort();
-  const people = new Set(tweaks.flatMap((t) => t.contributors || []));
-  let number = 0;
-  const sections = sites.map((site, i) => {
-    const n = bySite[site].length;
-    return `<section class="site" id="${esc(site)}">
-  <div class="site-head"><span class="n mono">${pad(i + 1)}</span><h2>${esc(siteName(site))}</h2><span class="count mono">${n} ${n === 1 ? 'tweak' : 'tweaks'}</span></div>
-  ${bySite[site].map((t) => card(t, ++number)).join('\n')}
-</section>`;
-  }).join('\n');
-  const plural = (n, word) => `<b>${n}</b> ${word}${n === 1 ? '' : 's'}`;
+  const sections = sites.map((site) => `<section class="site" id="${esc(site)}">
+  <div class="site-head"><h2>${esc(siteName(site))}</h2><span class="count label">${count(bySite[site].length, 'tweak')}</span></div>
+  ${bySite[site].map((t) => card(t)).join('\n')}
+</section>`).join('\n');
+  const covered = sites.map((site) => `<a href="#${esc(site)}"><strong>${esc(siteName(site))}</strong><span>${count(bySite[site].length, 'tweak')}</span></a>`).join('\n      ');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -192,36 +199,51 @@ function page(tweaks) {
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icon128.png">
-<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <a class="skip" href="#tweaks">Skip to the tweaks</a>
-<div class="wrap">
-  <header class="hero">
-    <div class="kicker mono rise"><img src="icon.svg" alt=""><span>A Chrome extension, made by its users</span><span class="v">v${esc(VERSION)}</span></div>
-    <h1 class="rise" style="--i:1">Sand<span>paper</span></h1>
-    <p class="lede rise" style="--i:2">Small, community-made fixes for the rough spots on websites you use every day. Each one shows the rough spot, the fix, who made it and when it was last checked.</p>
-    <div class="actions rise" style="--i:3">
-      <a class="btn primary" href="${REPO}/releases/latest">Install the extension</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top"><img src="icon.svg" alt="">Sandpaper</a>
+    <nav>
+      <a href="#tweaks">Tweaks</a>
+      <a href="#contributors">Contributors</a>
+      <a href="#involved">Get involved</a>
+      <a href="${REPO}">GitHub</a>
+      <a class="btn dark" href="${REPO}/releases/latest">Get the extension</a>
+    </nav>
+  </div>
+</header>
+<section class="hero wrap" id="top">
+  <div class="pitch">
+    <p class="eyebrow label">A community Chrome extension · v${esc(VERSION)}</p>
+    <h1>Small fixes for the rough spots on everyday websites.</h1>
+    <p class="lede">Each tweak smooths one annoyance on one site. Nothing is collected, nothing is sent anywhere, and you can switch any tweak off.</p>
+    <div class="actions">
+      <a class="btn primary" href="${REPO}/releases/latest">Get the extension</a>
       <a class="btn" href="#report">Report a rough spot</a>
-      <a class="btn" href="#contribute">Contribute a tweak</a>
-      <a class="btn" href="#contributors">Meet the contributors</a>
     </div>
-    ${strip()}
-    <div class="tally mono"><span>${plural(tweaks.length, 'tweak')}</span><span>${plural(sites.length, 'site')}</span><span>${plural(people.size, 'contributor')}</span><span>Every tweak can be <b>switched off</b></span><span>Collects <b>nothing</b></span></div>
-  </header>
-  <main id="tweaks">
-  ${sections || '<section class="site"><p>No tweaks yet.</p></section>'}
-  </main>
-  ${contributorsSection(tweaks)}
-  <section class="site">
-    <div class="site-head"><h2>Get involved</h2></div>
+  </div>
+  <aside class="covered">
+    <p class="label">Sites covered so far</p>
+      ${covered || '<p>None yet.</p>'}
+    <p>Your site missing? Tell us what annoys you and someone may smooth it.</p>
+  </aside>
+</section>
+<main id="tweaks" class="wrap">
+${sections || '<section class="site"><p>No tweaks yet.</p></section>'}
+</main>
+${contributorsSection(tweaks)}
+<section class="involved" id="involved">
+  <div class="wrap">
+    <h2>Found a rough spot? Two ways to get it smoothed.</h2>
     <div class="cols">
-      <div class="panel dark" id="report">
-        <span class="mono">No code needed</span>
-        <h3>Found a rough spot?</h3>
+      <div class="panel" id="report">
+        <span class="label">No code needed</span>
+        <h3>Report it</h3>
         <p>If something on a website confuses you or slows you down, tell us. A developer can build the fix.</p>
         <ol>
           <li>Open a "Rough spot" issue.</li>
@@ -232,9 +254,9 @@ function page(tweaks) {
         <a class="btn" href="${REPO}/issues/new?template=rough-spot.yml">Report a rough spot</a>
         <p class="small">A tweak stopped working? <a href="${REPO}/issues/new?template=broken-tweak.yml">Report a broken tweak</a>.</p>
       </div>
-      <div class="panel brick" id="contribute">
-        <span class="mono">For developers</span>
-        <h3>Contribute a tweak</h3>
+      <div class="panel" id="contribute">
+        <span class="label">For developers</span>
+        <h3>Build the tweak</h3>
         <p>A tweak is a small script that fixes one rough spot on one site. A contribution includes:</p>
         <ol>
           <li>The script, in its own folder.</li>
@@ -246,12 +268,12 @@ function page(tweaks) {
         <p class="small">Every tweak is reviewed before it ships: no network requests, no data collection, no remote code.</p>
       </div>
     </div>
-  </section>
-  <footer class="end mono">
-    <span>Sandpaper collects nothing. Tweaks run only in your browser.</span>
-    <span><a href="${REPO}">Source</a> · <a href="${REPO}/releases">Releases</a> · MIT</span>
-  </footer>
-</div>
+    <footer class="end">
+      <span>Sandpaper collects nothing. Tweaks run only in your browser.</span>
+      <span><a href="${REPO}">Source</a> · <a href="${REPO}/releases">Releases</a> · MIT licence</span>
+    </footer>
+  </div>
+</section>
 </body>
 </html>
 `;

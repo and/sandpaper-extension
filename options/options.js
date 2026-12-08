@@ -50,10 +50,10 @@
     const name = document.createElement('h3');
     name.textContent = list[0].siteName;
     const count = document.createElement('span');
-    count.className = 'count mono';
+    count.className = 'count label';
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'all mono';
+    button.className = 'all label';
     head.append(name, count, button);
     section.append(head);
     const group = { section, list, button, count, site };
@@ -77,7 +77,7 @@
         text.append(stores);
       }
       const state = document.createElement('span');
-      state.className = 'state mono';
+      state.className = 'state label';
       const label = document.createElement('label');
       label.className = 'switch';
       const input = document.createElement('input');
