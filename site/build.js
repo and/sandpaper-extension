@@ -206,7 +206,7 @@ function page(tweaks) {
 <a class="skip" href="#tweaks">Skip to the tweaks</a>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="#top"><img src="icon.svg" alt="">Sandpaper</a>
+    <a class="brand" href="#top"><img src="icon.svg" alt=""><span><strong>Sandpaper</strong><small>A community Chrome extension · v${esc(VERSION)}</small></span></a>
     <nav>
       <a href="#tweaks">Tweaks</a>
       <a href="#contributors">Contributors</a>
@@ -217,7 +217,6 @@ function page(tweaks) {
   </div>
 </header>
 <section class="hero wrap" id="top">
-  <p class="eyebrow label">A community Chrome extension · v${esc(VERSION)}</p>
   <h1>Small fixes for the rough spots on everyday websites.</h1>
   <p class="lede">Each tweak smooths one annoyance on one site. Nothing is collected, nothing is sent anywhere, and you can switch any tweak off.</p>
   <div class="actions">
