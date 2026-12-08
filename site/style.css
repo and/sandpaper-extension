@@ -3,7 +3,6 @@
 :root {
   --ground: #f5f6f8; --card: #ffffff; --ink: #15181d; --soft: #555c66; --line: #dde0e5; --line-2: #eceef1; --edge: #c9cdd4;
   --brick: #a8434a; --brick-deep: #8e353c; --info: #1b4f96; --info-bg: #e6f0fb; --bad: #a3261e; --bad-bg: #fbe9e7; --chip: #f0f1f4;
-  --night: #15181d; --night-card: #22262d; --night-soft: #c5cad2; --night-line: #353a43;
   --display: "Space Grotesk", "Arial Narrow", sans-serif;
   --body: "Inter", system-ui, "Helvetica Neue", sans-serif;
 }
@@ -92,26 +91,25 @@ h2 { font: 700 34px/1.15 var(--display); letter-spacing: -.02em; }
 .contributor small { color: var(--soft); font-size: 14px; }
 .note { color: var(--soft); font-size: 14px; }
 
-/* ---------- get involved */
-.involved { background: var(--night); color: #fff; }
-.involved .wrap { display: flex; flex-direction: column; gap: 32px; padding-top: 72px; padding-bottom: 56px; }
-.involved h2 { max-width: 720px; font-size: clamp(32px, 4.4vw, 44px); line-height: 1.05; }
-.cols { display: flex; flex-wrap: wrap; gap: 24px; }
-.panel { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 28px; background: var(--night-card); border-radius: 20px; scroll-margin-top: 16px; }
-.panel .label { color: var(--night-soft); text-transform: uppercase; }
-.panel h3 { font: 700 24px/1.2 var(--display); }
-.panel p, .panel ol { color: var(--night-soft); }
-.panel ol { padding-left: 20px; }
-.panel li + li { margin-top: 6px; }
-.panel .btn { margin-top: auto; border-color: #fff; }
-.panel .small { font-size: 14px; }
-.involved a:not(.btn) { color: #fff; }
-.end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 24px; border-top: 1px solid var(--night-line); color: var(--night-soft); font-size: 14px; }
+/* ---------- the next tweak: an empty slot at the end of the list, holding the two ways to help */
+.next { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 56px; padding: 32px; background: #fbf1f1; border: 2px dashed var(--brick); border-radius: 20px; scroll-margin-top: 16px; }
+.next .words { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.next .label { color: var(--brick); }
+.next h2 { line-height: 1.1; }
+.next .words p:last-child, .way p { color: var(--soft); }
+.ways { flex: 2 1 420px; min-width: 0; display: flex; flex-wrap: wrap; gap: 16px; }
+.way { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; scroll-margin-top: 16px; }
+.way h3 { font: 700 22px/1.2 var(--display); }
+.way p { font-size: 15px; }
+.way .btn { margin-top: auto; padding: 13px 22px; }
+.way .small { font-size: 13px; }
+.end { border-top: 1px solid var(--line); color: var(--soft); font-size: 14px; }
+.end .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 24px; padding-bottom: 32px; }
 
 @media (max-width: 640px) {
   .wrap { padding-left: 20px; padding-right: 20px; }
   .hero { padding-top: 48px; padding-bottom: 48px; }
-  .tweak { padding: 20px; }
+  .tweak, .next { padding: 20px; }
   .lede { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }

@@ -235,45 +235,35 @@ function page(tweaks) {
 </section>
 <main id="tweaks" class="wrap">
 ${sections || '<section class="site"><p>No tweaks yet.</p></section>'}
+<article class="next" id="involved">
+  <div class="words">
+    <p class="label">The next tweak</p>
+    <h2>Your rough spot goes here.</h2>
+    <p>Every tweak above started with someone getting annoyed. If a site trips you up in the same small way every day, this card is waiting for it.</p>
+  </div>
+  <div class="ways">
+    <div class="way" id="report">
+      <h3>Report it</h3>
+      <p>No code needed. Say which site and page, what gets in your way, and add a screenshot with anything private cropped out.</p>
+      <a class="btn primary" href="${REPO}/issues/new?template=rough-spot.yml">Report a rough spot</a>
+      <p class="small">A tweak stopped working? <a href="${REPO}/issues/new?template=broken-tweak.yml">Report a broken tweak</a>.</p>
+    </div>
+    <div class="way" id="contribute">
+      <h3>Build it</h3>
+      <p>One folder per tweak, with a public demo page, a before and after capture and steps to check it. A checker tells you what your pull request is missing.</p>
+      <a class="btn dark" href="${REPO}/blob/main/CONTRIBUTING.md">Read the guide</a>
+      <p class="small">No network requests, no data collection, no remote code.</p>
+    </div>
+  </div>
+</article>
 </main>
 ${contributorsSection(tweaks)}
-<section class="involved" id="involved">
+<footer class="end">
   <div class="wrap">
-    <h2>Found a rough spot? Two ways to get it smoothed.</h2>
-    <div class="cols">
-      <div class="panel" id="report">
-        <span class="label">No code needed</span>
-        <h3>Report it</h3>
-        <p>If something on a website confuses you or slows you down, tell us. A developer can build the fix.</p>
-        <ol>
-          <li>Open a "Rough spot" issue.</li>
-          <li>Give the page address. If it needs a sign-in, describe how to get there.</li>
-          <li>Say what is confusing and what you would expect.</li>
-          <li>Attach a screenshot or short recording, with anything private cropped out.</li>
-        </ol>
-        <a class="btn" href="${REPO}/issues/new?template=rough-spot.yml">Report a rough spot</a>
-        <p class="small">A tweak stopped working? <a href="${REPO}/issues/new?template=broken-tweak.yml">Report a broken tweak</a>.</p>
-      </div>
-      <div class="panel" id="contribute">
-        <span class="label">For developers</span>
-        <h3>Build the tweak</h3>
-        <p>A tweak is a small script that fixes one rough spot on one site. A contribution includes:</p>
-        <ol>
-          <li>The script, in its own folder.</li>
-          <li>A public demo page where the rough spot can be seen, and the steps to check it, so the daily automated check can test it.</li>
-          <li>A before image and an after image or GIF, captured from the demo page.</li>
-          <li>A short description and your GitHub username, for this gallery.</li>
-        </ol>
-        <a class="btn" href="${REPO}/blob/main/CONTRIBUTING.md">Read the contributing guide</a>
-        <p class="small">Every tweak is reviewed before it ships: no network requests, no data collection, no remote code.</p>
-      </div>
-    </div>
-    <footer class="end">
-      <span>Sandpaper collects nothing. Tweaks run only in your browser.</span>
-      <span><a href="${REPO}">Source</a> · <a href="${REPO}/releases">Releases</a> · MIT licence</span>
-    </footer>
+    <span>Sandpaper collects nothing. Tweaks run only in your browser.</span>
+    <span><a href="${REPO}">Source</a> · <a href="${REPO}/releases">Releases</a> · <a href="${REPO}/graphs/contributors">Contributors</a> · MIT licence</span>
   </div>
-</section>
+</footer>
 </body>
 </html>
 `;
