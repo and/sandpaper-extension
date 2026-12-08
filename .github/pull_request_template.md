@@ -13,5 +13,5 @@
 - [ ] `tweak.json` is filled in, including `demo_url` (or an explanation above of why there is none).
 - [ ] Before and after captures are in `media/`, taken from a demo page, with nothing private in them.
 - [ ] The README's tweak table has a row for it.
-- [ ] `node site/build.js` passes.
+- [ ] `node tools/check-tweaks.js` and `node site/build.js` pass.
 - [ ] The tweak makes no network requests, collects no data and loads no remote code.
