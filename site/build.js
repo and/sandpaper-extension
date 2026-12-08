@@ -46,6 +46,7 @@ function loadTweaks() {
       if (!STATUS[t.status]) errors.push(`${where}/tweak.json: "status" must be one of ${Object.keys(STATUS).join(', ')}`);
       if (!SITES[site]) errors.push(`${where}: add "${site}" to site/sites.json`);
       if (t.demo_url != null && !/^https:\/\/\S+$/.test(t.demo_url)) errors.push(`${where}/tweak.json: "demo_url" must be an https address or null`);
+      if (t.stores != null && (typeof t.stores !== 'string' || !t.stores.trim())) errors.push(`${where}/tweak.json: "stores" must say in words what the tweak remembers`);
       if (t.needs_login != null && typeof t.needs_login !== 'boolean') errors.push(`${where}/tweak.json: "needs_login" must be true or false`);
       if (t.last_checked != null) {
         const c = t.last_checked;
@@ -103,6 +104,7 @@ function card(t) {
     ${mediaBlock(t, 'before', t.problem)}
     ${mediaBlock(t, 'after', t.fix)}
   </div>
+  ${t.stores ? `<p class="stores">Remembers on your device: ${esc(t.stores)}</p>` : ''}
   <footer>
     <span class="by">Contributed by ${people}</span>
     <a class="source" href="${REPO}/tree/main/${esc(t.where)}">View source</a>
@@ -174,6 +176,7 @@ figure{margin:0;min-width:0}
 figure img,figure video,.empty{display:block;width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .empty{aspect-ratio:16/9;display:grid;place-items:center;color:var(--soft);font-size:14px;border-style:dashed}
 figcaption{margin-top:10px;font-size:15px}
+.stores{margin:0 0 16px;font-size:14px;color:var(--soft)}
 .card footer{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
 .by{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .person{display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none}

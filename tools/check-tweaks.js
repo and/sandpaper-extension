@@ -27,7 +27,7 @@ const FORBIDDEN_JS = [
   [/\bimportScripts\s*\(/, 'uses importScripts(): everything a tweak runs must be in this repository'],
   [/createElement\(\s*['"`]script['"`]\s*\)/, 'creates a <script> element: tweaks must not inject scripts'],
   [/\bdocument\.cookie\b/, 'reads or writes document.cookie: tweaks must not touch cookies'],
-  [/\b(localStorage|sessionStorage|indexedDB)\b/, "uses the page's storage: tweaks must not read or store user data"],
+  [/\b(sessionStorage|indexedDB)\b/, "uses sessionStorage or indexedDB: a tweak may only remember a declared setting in localStorage"],
   [/\bchrome\.(storage|cookies|tabs|webRequest|history|downloads|identity)\b/, 'uses a privileged chrome.* API: tweaks only change the page they run on'],
   [/\bnavigator\.clipboard\b/, 'uses the clipboard: tweaks must not read or write it'],
 ];
@@ -89,12 +89,25 @@ for (const site of fs.readdirSync(tweaksDir).sort()) {
     const before = errors.length;
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) add(errors, where, 'folder name should be lowercase words joined by hyphens, like conflict-hover');
 
+    // A tweak may remember a setting the user chose, if tweak.json says so in "stores".
+    let stores = null;
+    try { stores = JSON.parse(fs.readFileSync(path.join(dir, 'tweak.json'), 'utf8')).stores || null; } catch (e) { /* reported below */ }
     const scripts = fs.readdirSync(dir).filter((f) => f.endsWith('.js'));
     const styles = fs.readdirSync(dir).filter((f) => f.endsWith('.css'));
     if (!scripts.length) add(errors, where, 'has no script. A tweak needs a content.js');
     for (const f of scripts) {
       const full = path.join(dir, f);
       scan(full, FORBIDDEN_JS);
+      const source = fs.readFileSync(full, 'utf8');
+      if (/\blocalStorage\b/.test(source)) {
+        if (!stores) {
+          add(errors, `${where}/${f}`, 'uses localStorage. If the tweak needs to remember a setting the user chose, say what it remembers in tweak.json "stores"; otherwise remove it.');
+        } else {
+          if (!/['"`]sandpaper:[a-z0-9-]+['"`]/.test(source)) add(errors, `${where}/${f}`, "must keep what it remembers under a key that starts with 'sandpaper:', for example 'sandpaper:irctc-language'");
+          if (/localStorage\s*(\[|\.(key|clear|length)\b)|Object\.(keys|entries|values)\(\s*localStorage/.test(source)) add(errors, `${where}/${f}`, "may only use getItem, setItem and removeItem on its own key, not read or clear the site's other stored data");
+          add(warnings, `${where}/${f}`, `remembers something on the user's device (declared: "${stores}"). Reviewer: confirm that is all it stores.`);
+        }
+      }
       const body = fs.readFileSync(full, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').trim();
       if (!/^\(\s*(async\s*)?(function\b|\(\s*\)\s*=>)/.test(body)) add(errors, `${where}/${f}`, 'is not wrapped in an IIFE, for example (() => { ... })();', 1);
       if (!claimed.has(`${where}/${f}`)) add(errors, `${where}/${f}`, 'is not listed in manifest.json, so Chrome will never load it. Add a content_scripts block for the tweak.');

@@ -49,6 +49,7 @@ Give us a **public address where the rough spot can be seen**, in `demo_url`. We
   "page": "Where on the site it applies",
   "demo_url": "https://example.com/a-public-page-that-shows-it",
   "needs_login": false,
+  "stores": null,
   "contributors": ["your-github-username"],
   "status": "working",
   "last_checked": { "date": "2026-12-08", "how": "manual" },
@@ -59,6 +60,7 @@ Give us a **public address where the rough spot can be seen**, in `demo_url`. We
 - `contributors` are GitHub usernames. Your avatar and name appear on the tweak's card in the gallery.
 - `status` is one of `unverified`, `working`, `broken` or `built-in` (the site fixed it itself).
 - `last_checked` records when the tweak was last confirmed on the live site and `how`: `manual` (someone tried it) or `automated` (the live check). Leave it out only when `status` is `unverified`.
+- `stores` says in words what the tweak remembers on the user's device, or is `null` (or left out) when it remembers nothing.
 - `media` paths are relative to the tweak's folder. Use PNG, JPG, GIF or WebP images, or MP4 or WebM clips.
 
 ### Before and after captures
@@ -73,6 +75,7 @@ Tweaks run inside people's signed-in pages, so every contribution is reviewed by
 
 - **No network requests.** A tweak must not send or fetch anything.
 - **No data collection.** Do not read, store or transmit page content, form values or anything about the user.
+- **Remember only a setting the user chose.** A tweak may keep one small setting on the user's device, such as a language choice, when that is the whole point of the tweak. Say what it remembers in `stores` in `tweak.json`, keep it in the site's `localStorage` under a key that starts with `sandpaper:`, and touch nothing else in storage. The gallery shows this on the tweak's card.
 - **No remote code.** Everything the tweak runs must be in this repository.
 - **Narrow scope.** Match only the pages the tweak needs, and change only what it says it changes.
 - **Fail quietly.** If the page does not look as expected, do nothing.

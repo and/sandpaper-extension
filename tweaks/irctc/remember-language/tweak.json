@@ -1,0 +1,21 @@
+{
+  "title": "Remember the Hindi or English choice",
+  "problem": "IRCTC opens a pop-up asking you to pick Hindi or English on every visit. Whatever you pick, it is not saved, so the pop-up comes back the next time you open the site.",
+  "fix": "Your choice is remembered on your device and given for you on the next visit, so the page opens straight in your language. To change it, use the language link in the site's top bar; the new choice is remembered too.",
+  "page": "Any page of the booking site (irctc.co.in/nget/...)",
+  "demo_url": "https://www.irctc.co.in/nget/train-search",
+  "needs_login": false,
+  "stores": "The language you chose (hi or en), in the site's local storage on your device.",
+  "contributors": [
+    "and"
+  ],
+  "status": "working",
+  "last_checked": {
+    "date": "2026-12-09",
+    "how": "manual"
+  },
+  "media": {
+    "before": "media/before.jpg",
+    "after": "media/after.jpg"
+  }
+}
