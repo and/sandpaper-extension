@@ -1,0 +1,52 @@
+name: Release
+
+# Publishes a GitHub release with the installable extension zip attached.
+# Two ways to start it:
+#   - Actions tab > Release > Run workflow (releases the version in manifest.json), or
+#   - push a tag like v0.1.2 that matches the version in manifest.json.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Work out the release tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          tag="v$version"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match manifest version $version"
+            exit 1
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::error::Release $tag already exists. Raise the version in manifest.json first."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Build the extension zip
+        id: pkg
+        run: echo "zip=$(tools/package.sh)" >> "$GITHUB_OUTPUT"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          ZIP: ${{ steps.pkg.outputs.zip }}
+        run: |
+          gh release create "$TAG" "$ZIP" \
+            --target "$GITHUB_SHA" \
+            --title "Sandpaper $TAG" \
+            --generate-notes \
+            --notes "Install: download the zip, unzip it, open chrome://extensions, turn on Developer mode, click Load unpacked and pick the unzipped folder. Sandpaper collects nothing; tweaks run only in your browser."

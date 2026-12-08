@@ -1,0 +1,50 @@
+name: Rough spot
+description: Something on a website is confusing or slow, and you would like a tweak for it.
+title: "Rough spot: "
+labels: ["rough spot"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for telling us. You do not need to know how to fix it; a developer can pick it up from here.
+  - type: input
+    id: site
+    attributes:
+      label: Which website?
+      placeholder: github.com
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Page address
+      description: If the page opens without signing in, paste its address. If it needs a sign-in, describe how to get there.
+      placeholder: https://github.com/owner/repo/pull/1/conflicts
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is confusing or slow?
+      description: Describe what you were trying to do and where it went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: wish
+    attributes:
+      label: What would make it better?
+    validations:
+      required: false
+  - type: textarea
+    id: capture
+    attributes:
+      label: Screenshot or screen recording
+      description: Drag an image or a short clip here.
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before you submit
+      options:
+        - label: My screenshots show nothing private (names, emails, account details, work documents).
+          required: true
