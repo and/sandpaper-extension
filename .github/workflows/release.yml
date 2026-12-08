@@ -66,7 +66,7 @@ jobs:
           TAG: ${{ steps.tag.outputs.tag }}
           ZIP: ${{ steps.pkg.outputs.zip }}
         run: |
-          gh release create "$TAG" "$ZIP" \
+          gh release create "$TAG" "$ZIP" "${ZIP%.zip}-store.zip" \
             --target "$GITHUB_SHA" \
             --title "Sandpaper $TAG" \
             --notes-file release-notes.generated.md \
