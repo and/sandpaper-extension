@@ -8,6 +8,8 @@ const ROOT = path.resolve(__dirname, '..');
 const TWEAKS = path.join(ROOT, 'tweaks');
 const DIST = path.join(__dirname, 'dist');
 const REPO = 'https://github.com/and/sandpaper-extension';
+const SITE_URL = 'https://and.github.io/sandpaper-extension/';
+const TAGLINE = 'A community collection of small fixes for rough spots on popular websites, shipped as one Chrome extension.';
 const SITES = JSON.parse(fs.readFileSync(path.join(__dirname, 'sites.json'), 'utf8'));
 
 const STATUS = {
@@ -43,6 +45,8 @@ function loadTweaks() {
       }
       if (!STATUS[t.status]) errors.push(`${where}/tweak.json: "status" must be one of ${Object.keys(STATUS).join(', ')}`);
       if (!SITES[site]) errors.push(`${where}: add "${site}" to site/sites.json`);
+      if (t.demo_url != null && !/^https:\/\/\S+$/.test(t.demo_url)) errors.push(`${where}/tweak.json: "demo_url" must be an https address or null`);
+      if (t.needs_login != null && typeof t.needs_login !== 'boolean') errors.push(`${where}/tweak.json: "needs_login" must be true or false`);
       if (t.last_checked != null) {
         const c = t.last_checked;
         if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(c.date || '') || isNaN(Date.parse(c.date))) errors.push(`${where}/tweak.json: "last_checked.date" must be a date like 2026-12-08`);
@@ -94,7 +98,7 @@ function card(t) {
     <h3>${esc(t.title)}</h3>
     <span class="state"><span class="status ${esc(t.status)}" title="${esc(s.note)}">${esc(s.label)}</span>${checked(t)}</span>
   </header>
-  ${t.page ? `<p class="where">Where: ${esc(t.page)}</p>` : ''}
+  ${t.page ? `<p class="where">Where: ${esc(t.page)}${t.demo_url ? ` · <a href="${esc(t.demo_url)}">Demo page</a>${t.needs_login ? ' (needs a GitHub sign-in with access)' : ''}` : ''}</p>` : ''}
   <div class="pair">
     ${mediaBlock(t, 'before', t.problem)}
     ${mediaBlock(t, 'after', t.fix)}
@@ -123,6 +127,15 @@ function page(tweaks) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sandpaper: small fixes for rough spots on the web</title>
+<meta name="description" content="${esc(TAGLINE)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sandpaper: small fixes for rough spots on the web">
+<meta property="og:description" content="${esc(TAGLINE)}">
+<meta property="og:url" content="${SITE_URL}">
+<meta property="og:image" content="${SITE_URL}social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icon128.png">
@@ -165,6 +178,11 @@ figcaption{margin-top:10px;font-size:15px}
 .by{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .person{display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none}
 .person img{border-radius:50%}
+.involve .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;scroll-margin-top:16px}
+.panel ol{padding-left:20px;margin:12px 0}
+.panel li{margin:6px 0}
+.small{font-size:14px;color:var(--soft)}
 .end{padding:32px 0 56px;color:var(--soft);font-size:14px}
 </style>
 </head>
@@ -172,14 +190,44 @@ figcaption{margin-top:10px;font-size:15px}
 <div class="wrap">
   <div class="top">
     <div class="brand"><img src="icon.svg" alt=""><h1>Sandpaper</h1></div>
-    <p class="lede">A community collection of small fixes for rough spots on popular websites, shipped as one Chrome extension. Each entry shows the rough spot, the fix, and who contributed it.</p>
+    <p class="lede">${esc(TAGLINE)} Each entry shows the rough spot, the fix, who contributed it and when it was last checked.</p>
     <div class="actions">
-      <a class="btn primary" href="${REPO}#install">Install</a>
-      <a class="btn" href="${REPO}#contributing-a-tweak">Contribute a tweak</a>
+      <a class="btn primary" href="${REPO}/releases/latest">Install</a>
+      <a class="btn" href="#report">Report a rough spot</a>
+      <a class="btn" href="#contribute">Contribute a tweak</a>
     </div>
   </div>
   ${sections || '<section><p>No tweaks yet.</p></section>'}
-  <p class="end">${tweaks.length} ${tweaks.length === 1 ? 'tweak' : 'tweaks'}. Built from the <a href="${REPO}">sandpaper-extension</a> repository.</p>
+  <section class="involve">
+    <h2>Get involved</h2>
+    <div class="cols">
+      <div class="panel" id="report">
+        <h3>Found a rough spot?</h3>
+        <p>If something on a website confuses you or slows you down, tell us. You do not need to code; a developer can build the fix.</p>
+        <ol>
+          <li>Open a "Rough spot" issue.</li>
+          <li>Give the page address. If it needs a sign-in, describe how to get there.</li>
+          <li>Say what is confusing and what you would expect.</li>
+          <li>Attach a screenshot or short recording, with anything private cropped out.</li>
+        </ol>
+        <p><a class="btn primary" href="${REPO}/issues/new?template=rough-spot.yml">Report a rough spot</a></p>
+        <p class="small">A tweak stopped working? <a href="${REPO}/issues/new?template=broken-tweak.yml">Report a broken tweak</a>.</p>
+      </div>
+      <div class="panel" id="contribute">
+        <h3>Contribute a tweak</h3>
+        <p>A tweak is a small script that fixes one rough spot on one site. A contribution includes:</p>
+        <ol>
+          <li>The script, in its own folder.</li>
+          <li>A public demo page address where the rough spot can be seen, so the daily automated check can test it.</li>
+          <li>A before image and an after image or GIF, captured from the demo page.</li>
+          <li>A short description and your GitHub username, for this gallery.</li>
+        </ol>
+        <p>Every tweak is reviewed before it ships: no network requests, no data collection, no remote code.</p>
+        <p><a class="btn" href="${REPO}/blob/main/CONTRIBUTING.md">Read the contributing guide</a></p>
+      </div>
+    </div>
+  </section>
+  <p class="end">Sandpaper collects nothing. Tweaks run only in your browser. ${tweaks.length} ${tweaks.length === 1 ? 'tweak' : 'tweaks'}. Built from the <a href="${REPO}">sandpaper-extension</a> repository.</p>
 </div>
 </body>
 </html>
@@ -196,6 +244,7 @@ fs.mkdirSync(DIST, { recursive: true });
 for (const f of ['icon.svg', 'icon32.png', 'icon128.png']) {
   fs.copyFileSync(path.join(ROOT, 'icons', f), path.join(DIST, f));
 }
+fs.copyFileSync(path.join(__dirname, 'social.png'), path.join(DIST, 'social.png'));
 for (const t of tweaks) {
   for (const m of Object.values(t.media)) {
     fs.mkdirSync(path.dirname(path.join(DIST, m.out)), { recursive: true });
