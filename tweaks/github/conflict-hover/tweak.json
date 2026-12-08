@@ -3,10 +3,12 @@
   "problem": "In the web conflict editor, the Accept current change, Accept incoming change and Accept both changes links sit above the conflict with no hint of which lines each one keeps. It is easy to pick the wrong side.",
   "fix": "Hovering a link tints the lines that will be kept green and the lines that will be removed red, and dims the marker lines, before you click.",
   "page": "A pull request's conflict editor (/pull/<number>/conflicts)",
-  "contributors": ["and"],
-  "status": "unverified",
+  "contributors": [
+    "and"
+  ],
+  "status": "working",
   "media": {
-    "before": null,
-    "after": null
+    "before": "media/before.png",
+    "after": "media/after.gif"
   }
 }
