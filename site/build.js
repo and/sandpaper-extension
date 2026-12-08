@@ -73,6 +73,11 @@ function loadTweaks() {
   return out;
 }
 
+// Changes whenever a stylesheet changes, so browsers never pair a new page with an old cached stylesheet.
+const STAMP = require('crypto').createHash('sha256')
+  .update(fs.readFileSync(path.join(__dirname, 'style.css')))
+  .update(fs.readFileSync(path.join(ROOT, 'assets', 'fonts', 'fonts.css')))
+  .digest('hex').slice(0, 10);
 const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version;
 const siteName = (site) => (SITES[site] || { name: site }).name;
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -194,8 +199,8 @@ function page(tweaks) {
 <link rel="icon" href="icon32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="icon128.png">
 <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="fonts/fonts.css?v=${STAMP}">
+<link rel="stylesheet" href="style.css?v=${STAMP}">
 </head>
 <body>
 <a class="skip" href="#tweaks">Skip to the tweaks</a>
