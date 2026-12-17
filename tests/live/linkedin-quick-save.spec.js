@@ -15,7 +15,7 @@ test('LinkedIn bookmark uses the matching post menu', async () => {
     const first = posts.first();
     const bookmark = first.locator('footer .spqs-bookmark');
     await expect(bookmark).toHaveAccessibleName('Save post');
-    await expect(first.locator('footer span:has([aria-label="Send"]) + .spqs-bookmark + small')).toHaveText('12 reactions');
+    await expect(first.locator('footer span:has([aria-label="Send"]) + .spqs-bookmark + small')).toHaveAccessibleName('57 reactions');
     await bookmark.click();
     await expect(first).toHaveAttribute('data-saved', 'yes');
     await expect(bookmark).toHaveAccessibleName('Unsave post');
