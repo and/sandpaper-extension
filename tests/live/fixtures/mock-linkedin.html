@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { background:#f4f2ee; font:16px Arial; color:#191919 }
+  article { position:relative; width:500px; margin:20px; padding:18px; background:white; border:1px solid #ddd; border-radius:12px }
+  header, footer { display:flex; align-items:center; gap:12px }
+  header b { background:#dce6ed; padding:12px; border-radius:50%; color:#384e60 }
+  small { display:block; margin-top:4px; color:#666 }
+  p { line-height:1.5; margin:20px 0 24px }
+  button, footer a { text-decoration:none; font:bold 14px Arial; color:#444; background:none; border:none; cursor:pointer; padding:10px }
+  header button { margin-left:auto; letter-spacing:2px }
+  footer { border-top:1px solid #ddd; padding-top:8px; color:#444; gap:0; margin:0 -6px -10px }
+  footer button, footer a { display:flex; align-items:center; gap:4px; height:40px; padding:0 10px; color:#555 }
+  svg { width:20px; height:20px; stroke:currentColor; stroke-width:1.8; fill:none; flex:none }
+  header button[aria-expanded=true] { border-radius:50%; background:#f3f3f3 }
+  footer small { display:flex; margin:0 10px 0 auto }
+  footer small svg { width:16px; height:16px; margin-left:-5px; border-radius:50%; border:1px solid white }
+  [role=menu] { position:absolute; top:58px; right:18px; background:white; box-shadow:0 3px 12px #0003; padding:8px 0; border-radius:8px 0 8px 8px }
+  [role=menuitem] { display:flex; align-items:center; gap:10px; width:200px; padding:11px 16px }
+</style>
+<article>
+  <header><b>JD</b><div><strong>Jamie Davis</strong><small>Product designer · 2h</small></div>
+    <button aria-label="Open control menu for post by Jamie Davis" aria-expanded="false">•••</button>
+  </header>
+  <p>My favorite keyboard shortcut is the one I finally learned after doing the same thing by hand for a year.<br><br>Which one do you use every day?</p>
+  <footer>
+    <button aria-label="Like"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="like" d="M9 11 7 7Q6 3 9 2l2 4q2 4 7 5h2v9h-3l-4 2H6q-2 0-2-3l-2-6q0-2 2-2Z"/></svg>57</button>
+    <button aria-label="Comment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18a8 8 0 0 1 0-16h4a8 8 0 0 1 4 15l-8 5Z"/></svg>5</button>
+    <button aria-label="Repost"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15V7a2 2 0 0 1 2-2h10m-3-3 3 3-3 3m7 1v8a2 2 0 0 1-2 2H8m3-3-3 3 3 3"/></svg>4</button>
+    <span><a href="/" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9 21 2l-7 19-4-8Z M10 13 21 2"/></svg></a></span>
+    <small aria-label="57 reactions">
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="background:#378fe9;stroke:#124d87;fill:#b7dcff"><use href="#like"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true" style="background:#df704d;stroke:#8b3021;fill:#fff5f1"><path d="M12 20 4 12C-1 5 8 1 12 7c4-6 13-2 8 5Z"/></svg>
+    </small>
+  </footer>
+</article>
+<script>
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('header button');
+    if (!trigger) return;
+    const post = trigger.closest('article');
+    const menu = document.createElement('div');
+    menu.role = 'menu';
+    function close() {
+      menu.remove();
+      trigger.ariaExpanded = 'false';
+    }
+    if (trigger.ariaExpanded === 'true') {
+      document.querySelector('[role=menu]').remove();
+      trigger.ariaExpanded = 'false';
+      return;
+    }
+    trigger.ariaExpanded = 'true';
+    const items = [
+      [post.dataset.saved ? 'Unsave' : 'Save', 'M5 21V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v17l-7-4.5Z'],
+      ['Copy link to post', 'M10 8l4-4a4.3 4.3 0 0 1 6 6l-3 3a4.3 4.3 0 0 1-6 0m3 3-4 4a4.3 4.3 0 0 1-6-6l3-3a4.3 4.3 0 0 1 6 0'],
+      ['Embed this post', 'M7 6l-5 6 5 6m10-12 5 6-5 6M14 3l-4 18'],
+    ];
+    menu.innerHTML = items.map(([label, path]) =>
+      `<button role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${label}</button>`
+    ).join('');
+    menu.firstChild.onclick = () => {
+      if (post.dataset.saved) delete post.dataset.saved;
+      else post.dataset.saved = 'yes';
+      close();
+    };
+    if (post.hasAttribute('data-portal')) setTimeout(() => document.body.append(menu), 75);
+    else post.append(menu);
+  });
+</script>

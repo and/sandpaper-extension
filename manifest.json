@@ -75,6 +75,19 @@
         "tweaks/irctc/compact-header/styles.css"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.linkedin.com/*"
+      ],
+      "js": [
+        "core/gate.js",
+        "tweaks/linkedin/quick-save/content.js"
+      ],
+      "css": [
+        "tweaks/linkedin/quick-save/styles.css"
+      ],
+      "run_at": "document_idle"
     }
   ]
 }

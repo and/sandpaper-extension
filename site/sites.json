@@ -6,5 +6,9 @@
   "irctc": {
     "name": "IRCTC",
     "url": "https://www.irctc.co.in"
+  },
+  "linkedin": {
+    "name": "LinkedIn",
+    "url": "https://www.linkedin.com"
   }
 }

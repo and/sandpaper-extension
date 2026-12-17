@@ -1,0 +1,32 @@
+button.spqs-bookmark {
+  display: inline-flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-low-emphasis, inherit);
+  cursor: pointer;
+}
+.spqs-bookmark:hover {
+  background: rgb(128 128 128 / 15%);
+}
+.spqs-bookmark:focus-visible {
+  outline: 2px solid currentColor;
+}
+.spqs-bookmark[aria-pressed="true"] {
+  color: var(--color-action, #0a66c2);
+}
+.spqs-bookmark[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.spqs-bookmark[aria-busy="true"] {
+  opacity: .6;
+  cursor: progress;
+}
