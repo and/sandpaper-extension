@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { background:#f4f2ee; font:16px Arial; color:#191919 }
+  article { position:relative; width:500px; margin:20px; padding:18px; background:white; border:1px solid #ddd; border-radius:12px }
+  header, footer { display:flex; align-items:center; gap:12px }
+  header b { background:#dce6ed; padding:12px; border-radius:50%; color:#384e60 }
+  small { display:block; margin-top:4px; color:#666 }
+  p { line-height:1.5; margin:20px 0 24px }
+  button, footer a { text-decoration:none; font:bold 14px Arial; color:#444; background:none; border:none; cursor:pointer; padding:10px }
+  header button { margin-left:auto; letter-spacing:2px }
+  footer { border-top:1px solid #ddd; padding-top:8px; color:#444 }
+  [role=menu] { position:absolute; top:54px; right:16px; background:white; box-shadow:0 3px 12px #0003; padding:6px; border-radius:8px }
+  [role=menuitem] { text-align:left; display:block; width:160px }
+</style>
+<article>
+  <header><b>JD</b><div><strong>Jamie Davis</strong><small>Product designer · 2h</small></div>
+    <button aria-label="Open control menu for post by Jamie Davis" aria-expanded="false">•••</button>
+  </header>
+  <p>My favorite keyboard shortcut is the one I finally learned after doing the same thing by hand for a year.<br><br>Which one do you use every day?</p>
+  <footer>
+    <button aria-label="Like">Like</button><button aria-label="Comment">Comment</button>
+    <button aria-label="Repost">Repost</button><span><a href="/" aria-label="Send">Send</a></span>
+    <small style="margin:0 0 0 auto">12 reactions</small>
+  </footer>
+</article>
+<script>
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('header button');
+    if (!trigger) return;
+    const post = trigger.closest('article');
+    const menu = document.createElement('div');
+    menu.role = 'menu';
+    function close() {
+      menu.remove();
+      trigger.ariaExpanded = 'false';
+    }
+    if (trigger.ariaExpanded === 'true') {
+      document.querySelector('[role=menu]').remove();
+      trigger.ariaExpanded = 'false';
+      return;
+    }
+    trigger.ariaExpanded = 'true';
+    menu.innerHTML = '<button role="menuitem">' + (post.dataset.saved ? 'Unsave' : 'Save') +
+      '</button><button role="menuitem">Copy link to post</button><button role="menuitem">Report post</button>';
+    menu.firstChild.onclick = () => {
+      if (post.dataset.saved) delete post.dataset.saved;
+      else post.dataset.saved = 'yes';
+      close();
+    };
+    if (post.hasAttribute('data-portal')) setTimeout(() => document.body.append(menu), 75);
+    else post.append(menu);
+  });
+</script>

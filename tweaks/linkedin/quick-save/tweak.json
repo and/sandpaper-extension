@@ -1,0 +1,20 @@
+{
+  "title": "Save posts from the feed",
+  "problem": "LinkedIn puts Save inside the three-dot menu on every post.",
+  "fix": "Click the bookmark next to Send to save a post. Click the blue bookmark to remove it from Saved items. Works with English menus.",
+  "page": "Home feed",
+  "demo_url": "https://www.linkedin.com/feed/",
+  "needs_login": true,
+  "how_to_check": [
+    "Open the English feed and find an unsaved post.",
+    "Click the bookmark next to Send. It should turn blue and the post menu should now offer Unsave.",
+    "Close the menu and click the blue bookmark. The outline should return and the menu should offer Save again."
+  ],
+  "contributors": ["and"],
+  "status": "working",
+  "last_checked": { "date": "2026-12-17", "how": "manual" },
+  "media": {
+    "before": "media/before.png",
+    "after": "media/after.png"
+  }
+}

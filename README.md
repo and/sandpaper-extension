@@ -22,6 +22,7 @@ You choose what runs: the settings page lists every site and tweak with a switch
 | GitHub | `conflict-diff` | In the web conflict editor, a "Show differences" link highlights the words that differ between the two sides of a conflict. |
 | IRCTC | `remember-language` | Remembers your Hindi or English choice so the language pop-up stops coming back. |
 | IRCTC | `compact-header` | Shrinks the tall pinned header to one slim row while you scroll. |
+| LinkedIn | `quick-save` | Save or unsave a feed post with the bookmark next to Send (English menus). |
 
 ## Get involved
 
