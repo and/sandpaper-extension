@@ -20,11 +20,15 @@ Sandpaper is a community collection of small fixes for the rough spots on websit
 What it does today:
 
 GitHub
+- Use Show differences to highlight the words that differ between two sides of a pull request conflict. Sandpaper never edits your code.
 - Preview what each Accept link will do. In a pull request's conflict editor, hovering "Accept current change", "Accept incoming change" or "Accept both changes" tints the lines that will be kept green and the lines that will be removed red, before you click.
 
 IRCTC
 - Remember the Hindi or English choice. The language pop-up stops coming back on every visit.
 - Slim header while scrolling. The pinned header shrinks to one row once you scroll, and returns at the top of the page.
+
+LinkedIn
+- Save a feed post with the bookmark next to Send. Click the blue bookmark to unsave it. Works with English menus.
 
 You stay in control. Every tweak has its own switch on the settings page, so you can turn off anything that gets in your way.
 
@@ -54,8 +58,8 @@ Sandpaper applies small, optional fixes to rough spots in the interface of speci
 **Permission justification: storage**
 Remembers which tweaks the user has switched off on the settings page. Nothing else is stored.
 
-**Permission justification: host permissions (github.com, www.irctc.co.in)**
-Each tweak is a content script that runs only on the site it fixes: GitHub's pull request conflict editor, and IRCTC's booking pages. The scripts change the page's appearance and behaviour in the browser. They read nothing from the page beyond what is needed to apply the fix and send nothing anywhere.
+**Permission justification: host permissions (github.com, www.irctc.co.in, www.linkedin.com)**
+Each tweak is a content script that runs only on the site it fixes: GitHub's pull request conflict editor, IRCTC's booking pages and LinkedIn's home feed. LinkedIn access lets Sandpaper add a bookmark next to Send and use the existing Save or Unsave menu action when you click it. The scripts change the page's appearance and behaviour in the browser. They read nothing from the page beyond what is needed to apply the fix and send nothing anywhere.
 
 **Remote code:** No. All scripts ship inside the package.
 
